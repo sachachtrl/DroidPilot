@@ -13,13 +13,28 @@ android {
         applicationId = "io.github.sachachtrl.droidpilot"
         minSdk = 31
         targetSdk = 37
-        versionCode = 5
-        versionName = "0.5.0-alpha.1"
+        versionCode = 6
+        versionName = "1.0.0-rc.1"
     }
 
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17
+    }
+
+    buildTypes {
+        release {
+            // Signed outside Gradle, see docs/releasing.md.
+            isMinifyEnabled = true
+            isShrinkResources = true
+            proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
+        }
+    }
+
+    // An encrypted block that only Google Play can read has no place in an auditable APK.
+    dependenciesInfo {
+        includeInApk = false
+        includeInBundle = false
     }
 
     buildFeatures { compose = true }

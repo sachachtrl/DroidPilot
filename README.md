@@ -2,7 +2,7 @@
 
 Open-source Android diagnostics, designed to give AI agents structured, read-only access to real device information. It works without Google Play Services, root or an account, with particular attention to GrapheneOS.
 
-> **Status: early alpha.** The app inspects the device, its apps, battery, network and security settings, and exports reports that AI agents can read through an MCP server. See the [roadmap](docs/roadmap.md) for what is missing.
+> **Status: release candidate for 1.0.** The app inspects the device, its apps, battery, network and security settings, and exports reports that AI agents can read through an MCP server. See the [roadmap](docs/roadmap.md) for what is missing.
 
 ## What works
 
@@ -27,6 +27,7 @@ You need JDK 17 or later and the Android SDK (platform 37.2, build-tools 36.0.0)
 cd android
 ./gradlew assembleDebug                              # app/build/outputs/apk/debug/app-debug.apk
 ./gradlew :core:test testDebugUnitTest lintDebug     # tests and lint
+./gradlew assembleRelease                            # optimized and unsigned, see docs/releasing.md
 ```
 
 Requires Android 12 (API 31) or later to run.
@@ -36,6 +37,7 @@ Requires Android 12 (API 31) or later to run.
 - [MCP server](mcp-server/README.md)
 - [Architecture](docs/architecture.md)
 - [Permissions and data collected](docs/permissions.md)
+- [Releases and signing key](docs/releasing.md)
 - [Roadmap](docs/roadmap.md)
 - [Changelog](CHANGELOG.md)
 

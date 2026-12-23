@@ -79,6 +79,22 @@ def open_app():
     shell(f"am start -W -n {APP}/.MainActivity")
 
 
+def use_battery():
+    """Keeps the processor busy until Android measures more than the 0.01 mAh that the app shows.
+
+    Emulators charge all the time, which stops the measurement, and need about five minutes.
+    """
+    shell("dumpsys battery unplug")
+    for _ in range(8):
+        shell("for i in 1 2 3 4; do timeout 60 sh -c 'while :; do :; done' & done; wait", check=False)
+        lines = shell("dumpsys batterystats --checkin | grep -F ',l,pwi,uid,'").splitlines()
+        highest = max(float(line.split(",")[5]) for line in lines)
+        print(f"Highest consumption according to Android: {highest} mAh", flush=True)
+        if highest >= 0.011:
+            return
+    raise SystemExit("Android measured too little consumption to check the app")
+
+
 def main():
     OUT.mkdir(parents=True, exist_ok=True)
     if shell("getprop ro.boot.qemu") != "1":
@@ -121,10 +137,12 @@ def main():
     screenshot("4-active")
 
     step("battery consumption per app")
+    use_battery()
     tap("Battery")
     find("Consumption per app", scroll=True)
-    find(r"\d+\.\d+ mAh|None", scroll=True)
+    print(f"Shown by DroidPilot: {find(r'[0-9]+[.][0-9]+ mAh', scroll=True)[0]}")
     screenshot("5-battery")
+    shell("dumpsys battery reset")
 
     step("recent crashes")
     shell("am start -W -n com.android.settings/.Settings")

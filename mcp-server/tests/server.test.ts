@@ -414,7 +414,10 @@ test('missing argument is explained on stderr', () => {
 test('a report exported by the app is readable', { skip: !process.env['DROIDPILOT_REPORT'] }, () =>
   withServer(process.env['DROIDPILOT_REPORT']!, async (call) => {
     assert.ok((await call('get_device_info')).data.apiLevel >= 31);
-    assert.ok((await call('get_battery_stats')).data.levelPercent > 0);
+    const battery = (await call('get_battery_stats')).data;
+    assert.ok(battery.levelPercent > 0);
+    // The optimizer must not rename the values of the report.
+    assert.match(battery.status, /^(charging|discharging|not_charging|full)$/);
     // The emulator is driven through USB debugging. Android 17 hides it, but it must never look off.
     const { usbDebugging } = (await call('get_security_status')).data;
     assert.ok(usbDebugging === true || usbDebugging.unavailable === 'restricted', JSON.stringify(usbDebugging));
