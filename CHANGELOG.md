@@ -2,6 +2,22 @@
 
 Versions follow [Semantic Versioning](https://semver.org/).
 
+## 0.4.0-alpha.1 - 2026-12-23
+
+### Added
+
+- Reports for AI agents: choose the content, preview the exact file, then save it. No new permission and still no internet access. IP addresses, DNS servers and extended access data are left out by default.
+- MCP server that lets AI agents read these reports on a computer, with eight read-only tools.
+
+### Known limitations
+
+- A report is a snapshot. Export a new one to update the data.
+- Export has not been tested on a physical device or on GrapheneOS.
+
+### Verified
+
+- 0.3.0-alpha.1 on a physical GrapheneOS device running Android 17: it starts, and the extended access screen reports that Shizuku is missing.
+
 ## 0.3.0-alpha.1 - 2026-12-23
 
 ### Added

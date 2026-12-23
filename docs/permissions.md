@@ -25,7 +25,7 @@ AndroidX adds one internal, app-private permission (`DYNAMIC_RECEIVER_NOT_EXPORT
 | Battery | `ACTION_BATTERY_CHANGED` broadcast, `BatteryManager` |
 | Active network, addresses, DNS | `ConnectivityManager` |
 
-Data is kept in memory only: it is not saved, logged or transmitted. Backups are disabled.
+Data is kept in memory: it is not logged or transmitted, and it is saved only when you export a report. Backups are disabled.
 
 ## Extended access with Shizuku
 
@@ -36,13 +36,23 @@ Optional, and off until you allow it. It adds two readings:
 | Battery consumption per app | `dumpsys batterystats --checkin` |
 | Recent crashes: time, process, exception or signal | `logcat` crash buffer |
 
-A crash message is written by the app that crashed and can contain personal data. Like everything else, it stays in memory on the device.
+A crash message is written by the app that crashed and can contain personal data. It leaves the app only if you include crashes in a report.
 
 Before enabling it:
 
 - Without root, Shizuku is started through Android debugging, which gives broad access to the **whole device**, including other user profiles. DroidPilot ignores apps of other profiles, but debugging itself does not.
 - GrapheneOS advises against trusting a computer over ADB inside the OS.
 - On Android 17, Shizuku 13.6.0 does not detect apps that were already open: close DroidPilot completely and reopen it. Some users also [report](https://github.com/RikkaApps/Shizuku/issues/2800) that Shizuku services fail to start on certain Android 17 devices. DroidPilot then shows that the reading failed.
+
+## Reports for AI agents
+
+A report is a JSON file that you create and save where you want, through the system file picker. This needs no permission.
+
+- You choose the sections. What you leave out is not collected for the report.
+- IP addresses, DNS servers, consumption per app and crashes are left out by default.
+- The preview shows the exact content of the file.
+- The file is not encrypted. Anyone who can open it can read it, and it stays where you saved it until you delete it.
+- An AI agent that reads the report may send it to its provider. The list of installed apps alone can reveal a lot about you.
 
 ## Not collected
 

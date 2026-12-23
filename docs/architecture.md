@@ -1,6 +1,6 @@
 # Architecture
 
-The Android project lives in `android/`. Modules are added when a feature needs them, so the tree contains no empty placeholders.
+The Android project lives in `android/`, and the MCP server in `mcp-server/`. They share only the report format. Modules are added when a feature needs them, so the tree contains no empty placeholders.
 
 | Module | Role | Depends on |
 |---|---|---|
@@ -10,11 +10,14 @@ The Android project lives in `android/`. Modules are added when a feature needs 
 | `:collectors:battery` | Battery state | `:core` |
 | `:collectors:network` | Active network and DNS configuration | `:core` |
 | `:integrations:shizuku` | Optional extended access: battery consumption per app, recent crashes | `:core` |
-| `:app` | Compose UI, navigation, view models | `:core`, collectors |
+| `:report` | Report for AI agents, as JSON | `:core`, collectors, `:integrations:shizuku` |
+| `:app` | Compose UI, navigation, view models | all of the above |
 
 ## Data flow
 
 Android APIs → `Collector<T>` → `Reading<Snapshot<T>>` → `CollectorViewModel<T>` → Compose screens. The view models belong to the activity, so the dashboard and the detail screens show the same snapshot.
+
+For AI agents: collectors → `ReportExporter` → preview → file saved by the user → MCP server → agent.
 
 ## Decisions
 
@@ -30,12 +33,14 @@ Android APIs → `Collector<T>` → `Reading<Snapshot<T>>` → `CollectorViewMod
 
 **Data of other users is dropped at the source.** ADB sees every Android user on the device. The privileged process keeps only system components and apps of the user who runs DroidPilot, so the rest never reaches the app.
 
-**The app is checked on hosted emulators.** `scripts/emulator_check.py` drives the real app and the official Shizuku release on Android 16 and 17, on every pull request. It covers Shizuku missing, stopped, unauthorized, active, and stopped while in use.
+**The app is checked on hosted emulators.** `scripts/emulator_check.py` drives the real app and the official Shizuku release on Android 16 and 17, on every pull request. It covers Shizuku missing, stopped, unauthorized, active, and stopped while in use. It also exports a report through the system file picker, which the MCP server then reads.
+
+**The bridge to AI agents is a file.** The user selects, previews and saves a report, then copies it to the computer where the MCP server runs. The app needs no `INTERNET` permission, no open port and no pairing, and nothing leaves the phone without a visible action. The cost is that the data is a snapshot. A live connection would need an authenticated bridge and a documented change to the guarantee of no internet access.
+
+**The report format is versioned and tested on both sides.** `tests/fixtures` holds one report. The Android tests must produce it and the MCP server tests must read it. Fields are listed explicitly, so a new collector field is not shared until someone adds it. The server rejects a report that does not match the format. `formatVersion` changes with any incompatible change.
+
+**The MCP server is local and read-only.** It uses the official TypeScript SDK over stdio. Its path comes from the command line, so an agent cannot make it open another file.
 
 **No dependency injection framework.** `DroidPilotApplication` creates the collectors.
 
 **GrapheneOS is not detected.** The build number is shown as reported. Guessing the operating system from build strings would be unreliable; hardware attestation is a candidate for the Security Auditor.
-
-## Not decided yet
-
-The transport between the app and the MCP server (Phase 4). An Android app cannot expose an MCP stdio server to arbitrary external clients, so an explicit, authenticated bridge is needed. Adding it will probably require the `INTERNET` permission, and therefore a documented change to the current guarantee of no internet access.
