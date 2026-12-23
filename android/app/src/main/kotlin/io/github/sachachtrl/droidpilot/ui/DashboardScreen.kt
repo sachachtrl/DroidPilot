@@ -9,6 +9,7 @@ import io.github.sachachtrl.droidpilot.collectors.apps.AppInfo
 import io.github.sachachtrl.droidpilot.collectors.battery.BatteryInfo
 import io.github.sachachtrl.droidpilot.collectors.device.DeviceInfo
 import io.github.sachachtrl.droidpilot.collectors.network.NetworkInfo
+import io.github.sachachtrl.droidpilot.collectors.security.SecurityInfo
 import io.github.sachachtrl.droidpilot.core.Reading
 import io.github.sachachtrl.droidpilot.integrations.shizuku.ShizukuState
 
@@ -18,6 +19,7 @@ fun DashboardScreen(
     apps: CollectorState<List<AppInfo>>,
     battery: CollectorState<BatteryInfo>,
     network: CollectorState<NetworkInfo>,
+    security: CollectorState<SecurityInfo>,
     shizuku: ShizukuState,
     onRefresh: () -> Unit,
     onOpen: (Destination) -> Unit,
@@ -45,6 +47,10 @@ fun DashboardScreen(
                 ReadingRow(R.string.connection_type, active.transports) { transportNames(it) }
                 ReadingRow(R.string.internet_validated, active.internetValidated) { yesNo(it) }
             }
+        }
+        SummarySection(R.string.nav_security, security, { onOpen(Destination.Security) }) { info ->
+            ReadingRow(R.string.screen_lock, info.screenLock) { yesNo(it) }
+            ReadingRow(R.string.usb_debugging, info.usbDebugging) { yesNo(it) }
         }
         Section(R.string.nav_extended) {
             Text(stringResource(shizuku.label))

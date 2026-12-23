@@ -114,6 +114,7 @@ private val ReportPart.needsExtendedAccess: Boolean
 private val ReportPart.label: Int
     get() = when (this) {
         ReportPart.DEVICE -> R.string.nav_device
+        ReportPart.SECURITY -> R.string.report_security
         ReportPart.APPS -> R.string.report_apps
         ReportPart.BATTERY -> R.string.nav_battery
         ReportPart.NETWORK -> R.string.nav_network

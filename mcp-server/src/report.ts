@@ -64,6 +64,15 @@ const reportSchema = z.object({
         memoryAvailableBytes: number,
       }),
     ),
+    // Absent from reports made before 0.5.0.
+    security: section(
+      z.object({
+        developerOptions: flag,
+        usbDebugging: flag,
+        screenLock: flag,
+        storageEncrypted: flag,
+      }),
+    ).default({ unavailable: 'not_in_report' }),
     apps: section(z.array(app)),
     battery: section(
       z.object({

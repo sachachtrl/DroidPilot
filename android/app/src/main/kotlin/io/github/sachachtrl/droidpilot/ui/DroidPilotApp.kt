@@ -42,6 +42,7 @@ enum class Destination(
     Network("network", R.string.nav_network, R.drawable.ic_network),
     Extended("extended", R.string.nav_extended, null),
     Crashes("crashes", R.string.nav_crashes, null),
+    Security("security", R.string.nav_security, null),
     Report("report", R.string.nav_report, null),
     About("about", R.string.nav_about, null),
 }
@@ -57,10 +58,12 @@ fun DroidPilotApp(application: DroidPilotApplication) {
     val apps = collectorViewModel("apps", application.appsCollector)
     val battery = collectorViewModel("battery", application.batteryCollector)
     val network = collectorViewModel("network", application.networkCollector)
+    val security = collectorViewModel("security", application.securityCollector)
     val deviceState by device.state.collectAsStateWithLifecycle()
     val appsState by apps.state.collectAsStateWithLifecycle()
     val batteryState by battery.state.collectAsStateWithLifecycle()
     val networkState by network.state.collectAsStateWithLifecycle()
+    val securityState by security.state.collectAsStateWithLifecycle()
     val shizukuState by application.shizuku.state.collectAsStateWithLifecycle()
     val extendedAccess = shizukuState == ShizukuState.READY
 
@@ -96,12 +99,14 @@ fun DroidPilotApp(application: DroidPilotApplication) {
                     apps = appsState,
                     battery = batteryState,
                     network = networkState,
+                    security = securityState,
                     shizuku = shizukuState,
                     onRefresh = {
                         device.refresh()
                         apps.refresh()
                         battery.refresh()
                         network.refresh()
+                        security.refresh()
                         application.shizuku.refresh()
                     },
                     onOpen = { navController.openTab(it) },
@@ -156,6 +161,7 @@ fun DroidPilotApp(application: DroidPilotApplication) {
                 )
             }
             composable(Destination.Network.route) { NetworkScreen(networkState, network::refresh) }
+            composable(Destination.Security.route) { SecurityScreen(securityState, security::refresh) }
             composable(Destination.Report.route) {
                 val report = viewModel { ReportViewModel(application.reportExporter) }
                 ReportScreen(

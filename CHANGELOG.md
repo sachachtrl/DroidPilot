@@ -2,7 +2,19 @@
 
 Versions follow [Semantic Versioning](https://semver.org/).
 
-## Unreleased
+## 0.5.0-alpha.1 - 2026-12-23
+
+### Added
+
+- Security: screen lock, storage encryption, developer options and USB debugging, in the app and in reports. No new permission.
+- MCP server: `get_security_status`, `run_security_audit`, and `create_diagnostic_report`, which rejects sources that are not in the report.
+- MCP server: prompts to investigate a problem, review security and review the battery.
+
+### Known limitations
+
+- The audit applies fixed rules to a snapshot. It cannot confirm a vulnerability or detect malware.
+- Android 17 hides developer options and USB debugging from apps. DroidPilot reports them as restricted instead of off, and the audit lists them as not checked.
+- The new security readings have not been tested on a physical device or on GrapheneOS.
 
 ### Verified
 

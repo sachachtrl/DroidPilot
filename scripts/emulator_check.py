@@ -89,6 +89,11 @@ def main():
     open_app()
     find("Dashboard")
     screenshot("1-dashboard")
+    enabled = shell("settings get global adb_enabled")
+    if enabled != "1":
+        raise SystemExit(f"USB debugging should be on, the system says {enabled}")
+    find("USB debugging", scroll=True)
+    screenshot("1-security")
     tap("Recent crashes", scroll=True)
     tap("Extended access")
     find(r"Shizuku is not installed\.")

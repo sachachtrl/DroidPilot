@@ -162,4 +162,13 @@
     <string name="report_saved">Report saved.</string>
     <string name="report_failed">The report could not be saved. Prepare it again and retry.</string>
     <string name="report_preview">Exact content of the file</string>
+    <string name="nav_security">Security</string>
+    <string name="section_protection">Protection</string>
+    <string name="section_debugging">Debugging</string>
+    <string name="screen_lock">Screen lock (PIN, pattern or password)</string>
+    <string name="storage_encrypted">Storage encrypted</string>
+    <string name="developer_options">Developer options</string>
+    <string name="usb_debugging">USB debugging</string>
+    <string name="usb_debugging_explanation">USB debugging gives an authorized computer broad access to the phone. Keep it off when you do not use it. Since Android 17, apps cannot tell when it is on: check it in Android settings.</string>
+    <string name="report_security">Security settings</string>
 </resources>

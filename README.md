@@ -2,7 +2,7 @@
 
 Open-source Android diagnostics, designed to give AI agents structured, read-only access to real device information. It works without Google Play Services, root or an account, with particular attention to GrapheneOS.
 
-> **Status: early alpha.** The app inspects the device, its apps, battery and network, and exports reports that AI agents can read through an MCP server. See the [roadmap](docs/roadmap.md) for what is missing.
+> **Status: early alpha.** The app inspects the device, its apps, battery, network and security settings, and exports reports that AI agents can read through an MCP server. See the [roadmap](docs/roadmap.md) for what is missing.
 
 ## What works
 
@@ -11,8 +11,10 @@ Open-source Android diagnostics, designed to give AI agents structured, read-onl
 - Installed apps, with requested and granted permissions
 - Battery level, health, temperature and charge cycles
 - Active network, addresses and DNS configuration
+- Security settings: screen lock, encryption, developer options and USB debugging
 - Optional extended access through [Shizuku](https://shizuku.rikka.app/): battery consumption per app and recent crashes
 - Reports for AI agents: you choose the content, preview it and save a file, which the [MCP server](mcp-server/README.md) reads on your computer
+- Guided investigations and a security audit in any MCP client, with diagnostic reports whose sources are checked
 - An explicit reason whenever Android does not provide a value
 
 The app has no internet access. It uses two install-time Android permissions, and Shizuku only if you allow it, as explained in [Permissions and data collected](docs/permissions.md). Everything it reads stays in memory on the device unless you save a report.

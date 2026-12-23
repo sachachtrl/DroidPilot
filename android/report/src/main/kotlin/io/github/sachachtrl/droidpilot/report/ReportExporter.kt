@@ -5,6 +5,7 @@ import io.github.sachachtrl.droidpilot.collectors.apps.AppPermission
 import io.github.sachachtrl.droidpilot.collectors.battery.BatteryInfo
 import io.github.sachachtrl.droidpilot.collectors.device.DeviceInfo
 import io.github.sachachtrl.droidpilot.collectors.network.NetworkInfo
+import io.github.sachachtrl.droidpilot.collectors.security.SecurityInfo
 import io.github.sachachtrl.droidpilot.core.Collector
 import io.github.sachachtrl.droidpilot.core.Reading
 import io.github.sachachtrl.droidpilot.integrations.shizuku.AppBatteryUsage
@@ -21,6 +22,7 @@ import org.json.JSONObject
 /** What the user can choose to put in a report. */
 enum class ReportPart {
     DEVICE,
+    SECURITY,
     APPS,
     BATTERY,
     NETWORK,
@@ -40,6 +42,7 @@ data class Report(val fileName: String, val json: String)
 class ReportExporter(
     private val appVersion: String,
     private val device: Collector<DeviceInfo>,
+    private val security: Collector<SecurityInfo>,
     private val apps: Collector<List<AppInfo>>,
     private val battery: Collector<BatteryInfo>,
     private val network: Collector<NetworkInfo>,
@@ -51,6 +54,7 @@ class ReportExporter(
         val addresses = ReportPart.NETWORK_ADDRESSES in parts
         val sections = JSONObject()
             .put("device", section(ReportPart.DEVICE in parts, device, ::deviceJson))
+            .put("security", section(ReportPart.SECURITY in parts, security, ::securityJson))
             .put("apps", section(ReportPart.APPS in parts, apps) { list -> array(list, ::appJson) })
             .put("battery", section(ReportPart.BATTERY in parts, battery, ::batteryJson))
             .put("network", section(ReportPart.NETWORK in parts, network) { networkJson(it, addresses) })
@@ -112,6 +116,12 @@ private fun deviceJson(info: DeviceInfo) = JSONObject()
     .put("storageFreeBytes", value(info.storageFreeBytes))
     .put("memoryTotalBytes", value(info.memoryTotalBytes))
     .put("memoryAvailableBytes", value(info.memoryAvailableBytes))
+
+private fun securityJson(info: SecurityInfo) = JSONObject()
+    .put("developerOptions", value(info.developerOptions))
+    .put("usbDebugging", value(info.usbDebugging))
+    .put("screenLock", value(info.screenLock))
+    .put("storageEncrypted", value(info.storageEncrypted))
 
 private fun appJson(app: AppInfo): JSONObject {
     fun names(sensitive: Boolean, granted: Boolean) = JSONArray(
