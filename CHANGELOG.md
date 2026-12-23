@@ -2,19 +2,29 @@
 
 Versions follow [Semantic Versioning](https://semver.org/).
 
-## Unreleased
+## 0.3.0-alpha.1 - 2026-12-23
 
 ### Added
 
-- Automated build, tests and lint on GitHub for every push and pull request.
+- Optional extended access through Shizuku: battery consumption per app and recent crashes. Both are fixed, read-only operations that ignore other user profiles.
+- Automated build, tests and lint on GitHub for every push and pull request, and checks of the running app on Android 16 and 17 emulators for every pull request.
+
+### Changed
+
+- Local builds are limited to use less memory.
 
 ### Fixed
 
 - The About screen and the documentation now mention the Sensors permission that GrapheneOS can grant by default.
 
+### Known limitations
+
+- Extended access has not been tested on a physical device or on GrapheneOS.
+- On Android 17, Shizuku 13.6.0 does not detect apps that were already open. Close DroidPilot completely and reopen it.
+
 ### Verified
 
-- 0.2.0-alpha.1 on a physical GrapheneOS device running Android 17: dashboard, battery, network and app inventory. The app detail screen has not been checked yet.
+- 0.2.0-alpha.1 on a physical GrapheneOS device running Android 17: dashboard, battery, network and app inventory.
 
 ## 0.2.0-alpha.1 - 2026-12-23
 

@@ -7,6 +7,8 @@ DroidPilot requests two Android permissions. Both are granted at installation, w
 | `ACCESS_NETWORK_STATE` | Read the active network and DNS configuration | Sending or receiving data |
 | `QUERY_ALL_PACKAGES` | List installed apps. Without it Android returns a partial list | Reading the data of other apps, or seeing other user profiles |
 
+The Shizuku library adds `moe.shizuku.manager.permission.API_V23`. It has no effect unless Shizuku is installed and you allow DroidPilot in it.
+
 AndroidX adds one internal, app-private permission (`DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION`), which gives no access to device data.
 
 | Information | Android API |
@@ -25,10 +27,26 @@ AndroidX adds one internal, app-private permission (`DYNAMIC_RECEIVER_NOT_EXPORT
 
 Data is kept in memory only: it is not saved, logged or transmitted. Backups are disabled.
 
+## Extended access with Shizuku
+
+Optional, and off until you allow it. It adds two readings:
+
+| Information | Source |
+|---|---|
+| Battery consumption per app | `dumpsys batterystats --checkin` |
+| Recent crashes: time, process, exception or signal | `logcat` crash buffer |
+
+A crash message is written by the app that crashed and can contain personal data. Like everything else, it stays in memory on the device.
+
+Before enabling it:
+
+- Without root, Shizuku is started through Android debugging, which gives broad access to the **whole device**, including other user profiles. DroidPilot ignores apps of other profiles, but debugging itself does not.
+- GrapheneOS advises against trusting a computer over ADB inside the OS.
+- On Android 17, Shizuku 13.6.0 does not detect apps that were already open: close DroidPilot completely and reopen it. Some users also [report](https://github.com/RikkaApps/Shizuku/issues/2800) that Shizuku services fail to start on certain Android 17 devices. DroidPilot then shows that the reading failed.
+
 ## Not collected
 
 - Serial number and IMEI: Android restricts them to privileged apps.
-- Battery consumption per app: Android restricts it to system apps.
 - Wi-Fi network name: it would require the location permission.
 
 ## GrapheneOS
