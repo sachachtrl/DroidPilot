@@ -128,4 +128,25 @@
     <string name="permissions_sensitive_denied">Permissions sensibles non accordées</string>
     <string name="permissions_other">Autres permissions demandées</string>
     <string name="none">Aucune</string>
+    <string name="nav_extended">Accès étendu</string>
+    <string name="nav_crashes">Plantages récents</string>
+    <string name="milliamp_hours_precise">%1$.2f mAh</string>
+    <string name="consumption_explanation">Estimation d\'Android depuis la dernière charge complète, à partir de 0,01 mAh. Une valeur élevée ne prouve pas un problème.</string>
+    <string name="extended_needed">Android restreint cette information. Elle nécessite l\'accès étendu avec Shizuku, qui est facultatif.</string>
+    <string name="extended_allow">Autoriser dans Shizuku</string>
+    <string name="extended_adds_title">Ce que ça ajoute</string>
+    <string name="extended_adds">La consommation de batterie par application et les plantages récents. DroidPilot ne peut exécuter que ces deux opérations fixes, en lecture seule, et ignore les applis des autres profils utilisateur.</string>
+    <string name="extended_risk_title">Avant de l\'activer</string>
+    <string name="extended_risk">Sans root, Shizuku se démarre avec le débogage Android. Le débogage donne un accès étendu à tout le téléphone, y compris aux autres profils utilisateur. Tout le reste de DroidPilot fonctionne sans lui.</string>
+    <string name="shizuku_not_installed">Shizuku n\'est pas installé.</string>
+    <string name="shizuku_not_running">Shizuku est installé mais arrêté. Démarrez-le depuis l\'appli Shizuku.</string>
+    <string name="shizuku_unsupported">Cette version de Shizuku est trop ancienne. Mettez-la à jour.</string>
+    <string name="shizuku_permission_required">Shizuku fonctionne. DroidPilot n\'est pas encore autorisé.</string>
+    <string name="shizuku_permission_denied">L\'accès a été refusé. Vous pouvez le modifier dans l\'appli Shizuku.</string>
+    <string name="shizuku_ready">L\'accès étendu est actif.</string>
+    <string name="crashes_explanation">Plantages encore présents dans le journal système, qu\'Android efface avec le temps et au redémarrage.</string>
+    <string name="crashes_none">Aucun plantage dans le journal actuel.</string>
+    <string name="crash_java">Exception de l\'appli</string>
+    <string name="crash_native">Plantage natif</string>
+    <string name="crash_unknown_process">Processus inconnu</string>
 </resources>

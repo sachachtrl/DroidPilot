@@ -129,4 +129,25 @@
     <string name="permissions_sensitive_denied">Sensitive permissions not granted</string>
     <string name="permissions_other">Other permissions requested</string>
     <string name="none">None</string>
+    <string name="nav_extended">Extended access</string>
+    <string name="nav_crashes">Recent crashes</string>
+    <string name="milliamp_hours_precise">%1$.2f mAh</string>
+    <string name="consumption_explanation">Android\'s estimate since the last full charge, from 0.01 mAh. A high value is not proof of a problem.</string>
+    <string name="extended_needed">Android restricts this information. It needs extended access through Shizuku, which is optional.</string>
+    <string name="extended_allow">Allow in Shizuku</string>
+    <string name="extended_adds_title">What it adds</string>
+    <string name="extended_adds">Battery consumption per app and recent crashes. DroidPilot can only run these two fixed, read-only operations, and ignores apps of other user profiles.</string>
+    <string name="extended_risk_title">Before you enable it</string>
+    <string name="extended_risk">Without root, Shizuku is started through Android debugging. Debugging gives broad access to the whole phone, including other user profiles. Everything else in DroidPilot works without it.</string>
+    <string name="shizuku_not_installed">Shizuku is not installed.</string>
+    <string name="shizuku_not_running">Shizuku is installed but not running. Start it from the Shizuku app.</string>
+    <string name="shizuku_unsupported">This version of Shizuku is too old. Update it.</string>
+    <string name="shizuku_permission_required">Shizuku is running. DroidPilot is not authorized yet.</string>
+    <string name="shizuku_permission_denied">Access was refused. You can change this in the Shizuku app.</string>
+    <string name="shizuku_ready">Extended access is active.</string>
+    <string name="crashes_explanation">Crashes still present in the system log, which Android erases over time and at restart.</string>
+    <string name="crashes_none">No crash in the current log.</string>
+    <string name="crash_java">App exception</string>
+    <string name="crash_native">Native crash</string>
+    <string name="crash_unknown_process">Unknown process</string>
 </resources>

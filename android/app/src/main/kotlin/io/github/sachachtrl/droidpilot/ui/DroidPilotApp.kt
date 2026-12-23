@@ -26,6 +26,7 @@ import androidx.navigation.compose.rememberNavController
 import io.github.sachachtrl.droidpilot.DroidPilotApplication
 import io.github.sachachtrl.droidpilot.R
 import io.github.sachachtrl.droidpilot.core.Collector
+import io.github.sachachtrl.droidpilot.integrations.shizuku.ShizukuState
 
 /** Only sections that work are listed; planned ones are added with their implementation. */
 enum class Destination(
@@ -39,6 +40,8 @@ enum class Destination(
     Apps("apps", R.string.nav_apps, R.drawable.ic_apps),
     Battery("battery", R.string.nav_battery, R.drawable.ic_battery),
     Network("network", R.string.nav_network, R.drawable.ic_network),
+    Extended("extended", R.string.nav_extended, null),
+    Crashes("crashes", R.string.nav_crashes, null),
     About("about", R.string.nav_about, null),
 }
 
@@ -57,6 +60,8 @@ fun DroidPilotApp(application: DroidPilotApplication) {
     val appsState by apps.state.collectAsStateWithLifecycle()
     val batteryState by battery.state.collectAsStateWithLifecycle()
     val networkState by network.state.collectAsStateWithLifecycle()
+    val shizukuState by application.shizuku.state.collectAsStateWithLifecycle()
+    val extendedAccess = shizukuState == ShizukuState.READY
 
     Scaffold(
         bottomBar = {
@@ -90,11 +95,13 @@ fun DroidPilotApp(application: DroidPilotApplication) {
                     apps = appsState,
                     battery = batteryState,
                     network = networkState,
+                    shizuku = shizukuState,
                     onRefresh = {
                         device.refresh()
                         apps.refresh()
                         battery.refresh()
                         network.refresh()
+                        application.shizuku.refresh()
                     },
                     onOpen = { navController.openTab(it) },
                 )
@@ -113,14 +120,47 @@ fun DroidPilotApp(application: DroidPilotApplication) {
                     onBack = { navController.popBackStack(Destination.Apps.route, inclusive = false) },
                 )
             }
-            composable(Destination.Battery.route) { BatteryScreen(batteryState, battery::refresh) }
+            composable(Destination.Battery.route) {
+                // Created on this screen only, so privileged reads never run in the background.
+                val usage = if (extendedAccess) {
+                    collectorViewModel("usage", application.appBatteryUsageCollector)
+                } else {
+                    null
+                }
+                BatteryScreen(
+                    state = batteryState,
+                    onRefresh = battery::refresh,
+                    usage = usage?.state?.collectAsStateWithLifecycle()?.value,
+                    onRefreshUsage = { usage?.refresh() },
+                    onOpenExtendedAccess = { navController.openTab(Destination.Extended) },
+                )
+            }
+            composable(Destination.Extended.route) {
+                ExtendedAccessScreen(
+                    state = shizukuState,
+                    onRefresh = application.shizuku::refresh,
+                    onRequest = application.shizuku::requestPermission,
+                )
+            }
+            composable(Destination.Crashes.route) {
+                val crashes = if (extendedAccess) {
+                    collectorViewModel("crashes", application.crashCollector)
+                } else {
+                    null
+                }
+                CrashesScreen(
+                    state = crashes?.state?.collectAsStateWithLifecycle()?.value,
+                    onRefresh = { crashes?.refresh() },
+                    onOpenExtendedAccess = { navController.openTab(Destination.Extended) },
+                )
+            }
             composable(Destination.Network.route) { NetworkScreen(networkState, network::refresh) }
             composable(Destination.About.route) { AboutScreen() }
         }
     }
 }
 
-/** Scoped to the activity, so every screen shares the same collected data. */
+/** Lives as long as the caller: the whole app at the root, or one screen inside a destination. */
 @Composable
 private fun <T> collectorViewModel(key: String, collector: Collector<T>): CollectorViewModel<T> =
     viewModel(key = key) { CollectorViewModel(collector) }

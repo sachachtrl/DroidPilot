@@ -60,11 +60,11 @@ class MainActivityTest {
     }
 
     @Test
-    fun `battery reports what Android restricts`() {
+    fun `without Shizuku the battery screen explains how to get more`() {
         openTab("Battery")
         waitForText("Consumption per app")
-        compose.onNodeWithText("Unavailable: access restricted by Android")
-            .performScrollTo().assertIsDisplayed()
+        compose.onNodeWithText("Extended access").performScrollTo().performClick()
+        waitForText("Shizuku is not installed.")
     }
 
     @Test

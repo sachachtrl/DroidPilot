@@ -1,16 +1,31 @@
 package io.github.sachachtrl.droidpilot.ui
 
 import androidx.annotation.StringRes
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.dp
 import io.github.sachachtrl.droidpilot.R
 import io.github.sachachtrl.droidpilot.collectors.battery.BatteryHealth
 import io.github.sachachtrl.droidpilot.collectors.battery.BatteryInfo
 import io.github.sachachtrl.droidpilot.collectors.battery.ChargeStatus
 import io.github.sachachtrl.droidpilot.collectors.battery.PowerSource
+import io.github.sachachtrl.droidpilot.integrations.shizuku.AppBatteryUsage
 
 @Composable
-fun BatteryScreen(state: CollectorState<BatteryInfo>, onRefresh: () -> Unit) {
+fun BatteryScreen(
+    state: CollectorState<BatteryInfo>,
+    onRefresh: () -> Unit,
+    /** Null while extended access is not ready. */
+    usage: CollectorState<List<AppBatteryUsage>>?,
+    onRefreshUsage: () -> Unit,
+    onOpenExtendedAccess: () -> Unit,
+) {
     ScreenColumn(R.string.nav_battery) {
         CollectedContent(state, onRefresh) { info ->
             Section(R.string.section_charge) {
@@ -37,10 +52,26 @@ fun BatteryScreen(state: CollectorState<BatteryInfo>, onRefresh: () -> Unit) {
                 ReadingRow(R.string.cycle_count, info.cycleCount)
                 ReadingRow(R.string.technology, info.technology)
             }
-            Section(R.string.nav_apps) {
-                ReadingRow(R.string.consumption_per_app, info.consumptionPerApp)
+        }
+        Section(R.string.consumption_per_app) {
+            if (usage == null) {
+                ExtendedAccessNeeded(onOpenExtendedAccess)
+            } else {
+                Text(stringResource(R.string.consumption_explanation))
+                CollectedContent(usage, onRefreshUsage) { apps ->
+                    if (apps.isEmpty()) Text(stringResource(R.string.none))
+                    apps.forEach { UsageRow(it) }
+                }
             }
         }
+    }
+}
+
+@Composable
+private fun UsageRow(usage: AppBatteryUsage) {
+    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        Text(usage.name, Modifier.weight(1f), color = MaterialTheme.colorScheme.onSurface)
+        Text(stringResource(R.string.milliamp_hours_precise, usage.milliampHours))
     }
 }
 
