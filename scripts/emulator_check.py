@@ -56,6 +56,8 @@ def find(pattern, timeout=30, scroll=False):
                 return node
         if time.time() > deadline:
             screenshot("failure")
+            (OUT / "processes.txt").write_text(shell("ps -A", check=False))
+            (OUT / "logcat.txt").write_text(shell("logcat -d", check=False))
             raise SystemExit(f"Not found: {pattern}\nOn screen: {[n[0] for n in seen]}")
         if scroll:
             shell("input swipe 500 1500 500 900 300")
