@@ -132,7 +132,26 @@ export class ReportError extends Error {}
 
 /** Loads the newest report of a directory, or the given file. Read on every call, never cached. */
 export async function loadReport(path: string): Promise<{ file: string; report: Report }> {
-  const file = await locate(path);
+  return readReport(await locate(path));
+}
+
+/** Loads one report by its file name, as given by listReports. */
+export async function loadNamedReport(directory: string, name: string): Promise<Report> {
+  return (await readReport(join(directory, name))).report;
+}
+
+/** Names of the reports of a directory, oldest first: the app puts the export time in the name. */
+export async function listReports(path: string): Promise<string[]> {
+  const info = await stat(path).catch(() => {
+    throw new ReportError(`Path not found: ${path}`);
+  });
+  if (info.isFile()) {
+    throw new ReportError('The server was started with a single report. Start it with a directory to use several.');
+  }
+  return (await readdir(path)).filter((name) => FILE_NAME.test(name)).sort();
+}
+
+async function readReport(file: string): Promise<{ file: string; report: Report }> {
   const { size } = await stat(file);
   if (size > MAX_BYTES) throw new ReportError(`The report is larger than ${MAX_BYTES} bytes: ${file}`);
 
@@ -161,12 +180,8 @@ export async function loadReport(path: string): Promise<{ file: string; report: 
 }
 
 async function locate(path: string): Promise<string> {
-  const info = await stat(path).catch(() => {
-    throw new ReportError(`Path not found: ${path}`);
-  });
-  if (info.isFile()) return path;
-  // The app puts the export time in the name, so the last name is the newest report.
-  const newest = (await readdir(path)).filter((name) => FILE_NAME.test(name)).sort().at(-1);
+  if (await stat(path).then((info) => info.isFile(), () => false)) return path;
+  const newest = (await listReports(path)).at(-1);
   if (newest === undefined) {
     throw new ReportError(
       `No droidpilot-report-*.json file in ${path}. ` +
