@@ -89,6 +89,16 @@ class MainActivityTest {
     }
 
     @Test
+    fun `a report can be previewed before saving, and changing the choice discards it`() {
+        compose.onNodeWithText("Create a report").performScrollTo().performClick()
+        waitForText("Prepare the report")
+        compose.onNodeWithText("Prepare the report").performClick()
+        waitForText("Save the file")
+        compose.onNodeWithText("IP addresses and DNS servers").performClick()
+        compose.onNodeWithText("Save the file").assertDoesNotExist()
+    }
+
+    @Test
     fun `about is reachable from the dashboard`() {
         compose.onNodeWithText("About").performScrollTo().performClick()
         compose.onNodeWithText("Read-only").performScrollTo().assertIsDisplayed()

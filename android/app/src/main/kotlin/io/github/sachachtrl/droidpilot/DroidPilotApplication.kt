@@ -8,6 +8,7 @@ import io.github.sachachtrl.droidpilot.collectors.network.NetworkCollector
 import io.github.sachachtrl.droidpilot.integrations.shizuku.AppBatteryUsageCollector
 import io.github.sachachtrl.droidpilot.integrations.shizuku.CrashCollector
 import io.github.sachachtrl.droidpilot.integrations.shizuku.ShizukuAccess
+import io.github.sachachtrl.droidpilot.report.ReportExporter
 
 class DroidPilotApplication : Application() {
     val deviceCollector by lazy { DeviceCollector(this) }
@@ -18,4 +19,16 @@ class DroidPilotApplication : Application() {
     val shizuku by lazy { ShizukuAccess(this) }
     val appBatteryUsageCollector by lazy { AppBatteryUsageCollector(this, shizuku) }
     val crashCollector by lazy { CrashCollector(shizuku) }
+
+    val reportExporter by lazy {
+        ReportExporter(
+            appVersion = packageManager.getPackageInfo(packageName, 0).versionName.orEmpty(),
+            device = deviceCollector,
+            apps = appsCollector,
+            battery = batteryCollector,
+            network = networkCollector,
+            batteryUsage = appBatteryUsageCollector,
+            crashes = crashCollector,
+        )
+    }
 }

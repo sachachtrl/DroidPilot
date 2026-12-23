@@ -51,6 +51,10 @@ fun DashboardScreen(
             TextButton({ onOpen(Destination.Extended) }) { Text(stringResource(R.string.view_details)) }
             TextButton({ onOpen(Destination.Crashes) }) { Text(stringResource(R.string.nav_crashes)) }
         }
+        Section(R.string.nav_report) {
+            Text(stringResource(R.string.report_summary))
+            TextButton({ onOpen(Destination.Report) }) { Text(stringResource(R.string.report_create)) }
+        }
         TextButton({ onOpen(Destination.About) }) { Text(stringResource(R.string.nav_about)) }
     }
 }
