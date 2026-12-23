@@ -1,0 +1,136 @@
+#!/usr/bin/env python3
+"""Drives DroidPilot on a running emulator, with and without Shizuku.
+
+Usage: emulator_check.py <droidpilot.apk> <shizuku.apk> <screenshot directory>
+Meant for disposable emulators: it refuses to run on a physical device.
+"""
+import pathlib
+import re
+import subprocess
+import sys
+import time
+import xml.etree.ElementTree as ET
+
+APP = "io.github.sachachtrl.droidpilot"
+SHIZUKU = "moe.shizuku.privileged.api"
+APK, SHIZUKU_APK, OUT = sys.argv[1], sys.argv[2], pathlib.Path(sys.argv[3])
+
+
+def adb(*args, check=True):
+    result = subprocess.run(["adb", "-e", *args], capture_output=True, timeout=120)
+    if check and result.returncode != 0:
+        raise SystemExit(f"adb {args} failed: {result.stdout!r} {result.stderr!r}")
+    return result.stdout
+
+
+def shell(command, check=True):
+    return adb("shell", command, check=check).decode(errors="replace").strip()
+
+
+def nodes():
+    """Visible texts with their centre. Retries, because the dump fails during animations."""
+    for _ in range(10):
+        raw = adb("exec-out", "uiautomator dump /dev/tty", check=False).decode(errors="replace")
+        match = re.search(r"<\?xml.*</hierarchy>", raw, re.S)
+        if match:
+            found = []
+            for node in ET.fromstring(match[0]).iter("node"):
+                if node.get("text"):
+                    left, top, right, bottom = map(int, re.findall(r"\d+", node.get("bounds")))
+                    found.append((node.get("text"), (left + right) // 2, (top + bottom) // 2))
+            return found
+        time.sleep(1)
+    raise SystemExit("The screen could not be read")
+
+
+def screenshot(name):
+    (OUT / f"{name}.png").write_bytes(adb("exec-out", "screencap", "-p"))
+
+
+def find(pattern, timeout=30, scroll=False):
+    deadline = time.time() + timeout
+    while True:
+        seen = nodes()
+        for node in seen:
+            if re.fullmatch(pattern, node[0], re.S):
+                return node
+        if time.time() > deadline:
+            screenshot("failure")
+            raise SystemExit(f"Not found: {pattern}\nOn screen: {[n[0] for n in seen]}")
+        if scroll:
+            shell("input swipe 500 1500 500 900 300")
+        time.sleep(1)
+
+
+def tap(pattern, **options):
+    _, x, y = find(pattern, **options)
+    shell(f"input tap {x} {y}")
+    time.sleep(1)
+
+
+def step(message):
+    print(f"[check] {message}", flush=True)
+
+
+def open_app():
+    shell(f"am force-stop {APP}")
+    shell(f"am start -W -n {APP}/.MainActivity")
+
+
+def main():
+    OUT.mkdir(parents=True, exist_ok=True)
+    if shell("getprop ro.boot.qemu") != "1":
+        raise SystemExit("Refusing to run: this is not an emulator")
+    adb("install", "-r", APK)
+
+    step("without Shizuku")
+    open_app()
+    find("Dashboard")
+    screenshot("1-dashboard")
+    tap("Recent crashes", scroll=True)
+    tap("Extended access")
+    find(r"Shizuku is not installed\.")
+    screenshot("2-not-installed")
+
+    step("Shizuku installed but stopped")
+    adb("install", "-r", SHIZUKU_APK)
+    tap("Refresh")
+    find(r"Shizuku is installed but not running\..*")
+
+    step("Shizuku running, permission requested")
+    base = shell(f"pm path {SHIZUKU}").removeprefix("package:").removesuffix("base.apk")
+    print(shell(f"{base}lib/x86_64/libshizuku.so"))
+    find(r"Shizuku is running\. DroidPilot is not authorized yet\.")
+    tap("Allow in Shizuku")
+    screenshot("3-permission-dialog")
+    tap("(?i)allow all the time")
+    find(r"Extended access is active\.")
+    screenshot("4-active")
+
+    step("battery consumption per app")
+    tap("Battery")
+    find("Consumption per app", scroll=True)
+    find(r"\d+\.\d+ mAh|None", scroll=True)
+    screenshot("5-battery")
+
+    step("recent crashes")
+    shell("am start -W -n com.android.settings/.Settings")
+    shell("am crash com.android.settings")
+    time.sleep(3)
+    open_app()
+    tap("Recent crashes", scroll=True)
+    find("com.android.settings")
+    find(".*shell-induced crash.*")
+    screenshot("6-crashes")
+
+    step("Shizuku stops while DroidPilot is open")
+    shell("kill $(pidof shizuku_server)")
+    find(r"Android restricts this information\..*")
+    screenshot("7-stopped")
+
+    if APP in shell("logcat -d -b crash"):
+        raise SystemExit("DroidPilot crashed:\n" + shell("logcat -d -b crash")[-6000:])
+    step("all checks passed")
+
+
+main()
