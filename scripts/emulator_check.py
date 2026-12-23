@@ -79,20 +79,20 @@ def open_app():
     shell(f"am start -W -n {APP}/.MainActivity")
 
 
-def highest_consumption():
-    """What Android itself measured for one app, in mAh, after heavy use on battery.
+def use_battery():
+    """Keeps the processor busy until Android measures more than the 0.01 mAh that the app shows.
 
-    Emulators charge all the time, which stops the measurement, and measure very little otherwise.
+    Emulators charge all the time, which stops the measurement, and need about five minutes.
     """
     shell("dumpsys battery unplug")
-    for _ in range(3):
+    for _ in range(8):
         shell("for i in 1 2 3 4; do timeout 60 sh -c 'while :; do :; done' & done; wait", check=False)
         lines = shell("dumpsys batterystats --checkin | grep -F ',l,pwi,uid,'").splitlines()
         highest = max(float(line.split(",")[5]) for line in lines)
         print(f"Highest consumption according to Android: {highest} mAh", flush=True)
-        if highest >= 0.02:
-            break
-    return highest
+        if highest >= 0.011:
+            return
+    raise SystemExit("Android measured too little consumption to check the app")
 
 
 def main():
@@ -137,12 +137,10 @@ def main():
     screenshot("4-active")
 
     step("battery consumption per app")
-    highest = highest_consumption()
+    use_battery()
     tap("Battery")
     find("Consumption per app", scroll=True)
-    # The app shows consumption from 0.01 mAh. Close to that limit, both answers are correct.
-    expected = r"\d+\.\d+ mAh" if highest >= 0.02 else "None" if highest < 0.005 else r"\d+\.\d+ mAh|None"
-    print(f"Shown by DroidPilot: {find(expected, scroll=True)[0]}")
+    print(f"Shown by DroidPilot: {find(r'[0-9]+[.][0-9]+ mAh', scroll=True)[0]}")
     screenshot("5-battery")
     shell("dumpsys battery reset")
 
