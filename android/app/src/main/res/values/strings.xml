@@ -36,7 +36,7 @@
     <string name="collected_at">Collected at %1$s</string>
     <string name="view_details">View details</string>
     <string name="about_privacy_title">Privacy</string>
-    <string name="about_privacy">DroidPilot has no access to the internet. It requests two Android permissions, to read the network state and to list installed apps. GrapheneOS may also grant it the Sensors permission, as it does for other apps by default. DroidPilot does not read any sensor. The information shown is read on this device, kept in memory only, and never sent anywhere.</string>
+    <string name="about_privacy">DroidPilot has no access to the internet. It requests two Android permissions, to read the network state and to list installed apps. GrapheneOS may also grant it the Sensors permission, as it does for other apps by default. DroidPilot does not read any sensor. Extended access through Shizuku is optional and stays off until you allow it. The information shown is read on this device, kept in memory only, and never sent anywhere.</string>
     <string name="about_readonly_title">Read-only</string>
     <string name="about_readonly">DroidPilot does not change any setting on your device.</string>
     <string name="about_license_title">License</string>
@@ -140,7 +140,7 @@
     <string name="extended_risk_title">Before you enable it</string>
     <string name="extended_risk">Without root, Shizuku is started through Android debugging. Debugging gives broad access to the whole phone, including other user profiles. Everything else in DroidPilot works without it.</string>
     <string name="shizuku_not_installed">Shizuku is not installed.</string>
-    <string name="shizuku_not_running">Shizuku is installed but not running. Start it from the Shizuku app.</string>
+    <string name="shizuku_not_running">Shizuku is installed but not running. Start it from the Shizuku app. If it is already running, close DroidPilot completely and reopen it: on Android 17, Shizuku 13.6.0 does not detect apps that were already open.</string>
     <string name="shizuku_unsupported">This version of Shizuku is too old. Update it.</string>
     <string name="shizuku_permission_required">Shizuku is running. DroidPilot is not authorized yet.</string>
     <string name="shizuku_permission_denied">Access was refused. You can change this in the Shizuku app.</string>

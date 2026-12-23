@@ -35,7 +35,7 @@
     <string name="collected_at">Collecté à %1$s</string>
     <string name="view_details">Voir les détails</string>
     <string name="about_privacy_title">Confidentialité</string>
-    <string name="about_privacy">DroidPilot n\'a pas accès à Internet. Il demande deux permissions Android : lire l\'état du réseau et lister les applis installées. GrapheneOS peut aussi lui accorder la permission Capteurs, comme aux autres applis par défaut. DroidPilot ne lit aucun capteur. Les informations affichées sont lues sur cet appareil, conservées uniquement en mémoire et jamais envoyées.</string>
+    <string name="about_privacy">DroidPilot n\'a pas accès à Internet. Il demande deux permissions Android : lire l\'état du réseau et lister les applis installées. GrapheneOS peut aussi lui accorder la permission Capteurs, comme aux autres applis par défaut. DroidPilot ne lit aucun capteur. L\'accès étendu avec Shizuku est facultatif et reste désactivé tant que vous ne l\'autorisez pas. Les informations affichées sont lues sur cet appareil, conservées uniquement en mémoire et jamais envoyées.</string>
     <string name="about_readonly_title">Lecture seule</string>
     <string name="about_readonly">DroidPilot ne modifie aucun réglage de votre appareil.</string>
     <string name="about_license_title">Licence</string>
@@ -139,7 +139,7 @@
     <string name="extended_risk_title">Avant de l\'activer</string>
     <string name="extended_risk">Sans root, Shizuku se démarre avec le débogage Android. Le débogage donne un accès étendu à tout le téléphone, y compris aux autres profils utilisateur. Tout le reste de DroidPilot fonctionne sans lui.</string>
     <string name="shizuku_not_installed">Shizuku n\'est pas installé.</string>
-    <string name="shizuku_not_running">Shizuku est installé mais arrêté. Démarrez-le depuis l\'appli Shizuku.</string>
+    <string name="shizuku_not_running">Shizuku est installé mais arrêté. Démarrez-le depuis l\'appli Shizuku. S\'il fonctionne déjà, fermez complètement DroidPilot puis rouvrez-le : sous Android 17, Shizuku 13.6.0 ne détecte pas les applis déjà ouvertes.</string>
     <string name="shizuku_unsupported">Cette version de Shizuku est trop ancienne. Mettez-la à jour.</string>
     <string name="shizuku_permission_required">Shizuku fonctionne. DroidPilot n\'est pas encore autorisé.</string>
     <string name="shizuku_permission_denied">L\'accès a été refusé. Vous pouvez le modifier dans l\'appli Shizuku.</string>
