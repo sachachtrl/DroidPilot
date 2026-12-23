@@ -16,4 +16,4 @@ dependencyResolutionManagement {
 
 rootProject.name = "DroidPilot"
 
-include(":app", ":core", ":collectors:device")
+include(":app", ":core", ":collectors:apps", ":collectors:battery", ":collectors:device", ":collectors:network")
