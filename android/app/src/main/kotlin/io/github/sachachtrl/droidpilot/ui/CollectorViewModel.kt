@@ -2,7 +2,6 @@ package io.github.sachachtrl.droidpilot.ui
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import io.github.sachachtrl.droidpilot.collectors.device.DeviceInfo
 import io.github.sachachtrl.droidpilot.core.Collector
 import io.github.sachachtrl.droidpilot.core.Reading
 import io.github.sachachtrl.droidpilot.core.Snapshot
@@ -13,13 +12,13 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
 /** [result] is null until the first collection finishes. */
-data class DeviceUiState(
-    val result: Reading<Snapshot<DeviceInfo>>? = null,
+data class CollectorState<out T>(
+    val result: Reading<Snapshot<T>>? = null,
     val collecting: Boolean = false,
 )
 
-class DeviceViewModel(private val collector: Collector<DeviceInfo>) : ViewModel() {
-    private val _state = MutableStateFlow(DeviceUiState())
+class CollectorViewModel<T>(private val collector: Collector<T>) : ViewModel() {
+    private val _state = MutableStateFlow(CollectorState<T>())
     val state = _state.asStateFlow()
 
     private var collection: Job? = null
@@ -32,7 +31,7 @@ class DeviceViewModel(private val collector: Collector<DeviceInfo>) : ViewModel(
         if (collection?.isActive == true) return
         _state.update { it.copy(collecting = true) }
         collection = viewModelScope.launch {
-            _state.value = DeviceUiState(result = collector.collect())
+            _state.value = CollectorState(result = collector.collect())
         }
     }
 }

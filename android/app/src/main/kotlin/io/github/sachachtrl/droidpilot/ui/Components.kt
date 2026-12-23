@@ -25,9 +25,9 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.unit.dp
 import io.github.sachachtrl.droidpilot.R
-import io.github.sachachtrl.droidpilot.collectors.device.DeviceInfo
 import io.github.sachachtrl.droidpilot.core.Reading
 import io.github.sachachtrl.droidpilot.core.UnavailableReason
 import java.util.Date
@@ -67,10 +67,10 @@ fun Section(@StringRes title: Int, content: @Composable ColumnScope.() -> Unit) 
 
 /** Shows progress, the failure, or the collected data together with its collection time. */
 @Composable
-fun DeviceContent(
-    state: DeviceUiState,
+fun <T> CollectedContent(
+    state: CollectorState<T>,
     onRefresh: () -> Unit,
-    content: @Composable (DeviceInfo) -> Unit,
+    content: @Composable (T) -> Unit,
 ) {
     when (val result = state.result) {
         null -> {
@@ -119,22 +119,52 @@ fun <T> ReadingRow(
         )
         when (reading) {
             is Reading.Available -> SelectionContainer {
-                Text(format(reading.value), style = MaterialTheme.typography.bodyLarge)
+                Text(
+                    format(reading.value),
+                    style = MaterialTheme.typography.bodyLarge,
+                    color = MaterialTheme.colorScheme.onSurface,
+                )
             }
             is Reading.Unavailable -> Text(
                 unavailableText(reading),
                 style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.error,
+                fontStyle = FontStyle.Italic,
+                color = if (reading.reason == UnavailableReason.ERROR) {
+                    MaterialTheme.colorScheme.error
+                } else {
+                    MaterialTheme.colorScheme.onSurfaceVariant
+                },
             )
         }
     }
 }
 
+/** One dashboard card. Each collector succeeds or fails on its own. */
+@Composable
+fun <T> SummarySection(
+    @StringRes title: Int,
+    state: CollectorState<T>,
+    onOpen: () -> Unit,
+    content: @Composable (T) -> Unit,
+) {
+    Section(title) {
+        when (val result = state.result) {
+            null -> LinearProgressIndicator(Modifier.fillMaxWidth())
+            is Reading.Unavailable -> Text(unavailableText(result))
+            is Reading.Available -> content(result.value.data)
+        }
+        TextButton(onOpen) { Text(stringResource(R.string.view_details)) }
+    }
+}
+
+@Composable
+fun yesNo(value: Boolean): String = stringResource(if (value) R.string.yes else R.string.no)
+
 @Composable
 fun bytes(value: Long): String = Formatter.formatFileSize(LocalContext.current, value)
 
 @Composable
-private fun unavailableText(reading: Reading.Unavailable): String {
+fun unavailableText(reading: Reading.Unavailable): String {
     val reason = stringResource(
         when (reading.reason) {
             UnavailableReason.NOT_REPORTED -> R.string.reason_not_reported
