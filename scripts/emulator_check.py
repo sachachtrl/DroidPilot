@@ -136,6 +136,22 @@ def main():
     find(r"Android restricts this information\..*")
     screenshot("7-stopped")
 
+    step("export a report")
+    open_app()
+    tap("Create a report", scroll=True)
+    tap("Prepare the report")
+    find("Save the file")
+    screenshot("8-report")
+    tap("Save the file")
+    find("(?i)save")
+    screenshot("9-file-picker")
+    tap("(?i)save")
+    find(r"Report saved\.")
+    names = shell("ls /sdcard/Download /sdcard/Documents").split()
+    [name] = [name for name in names if name.startswith("droidpilot-report-")]
+    path = shell(f"find /sdcard/Download /sdcard/Documents -name {name}")
+    (OUT / name).write_bytes(adb("exec-out", "cat", path))
+
     if APP in shell("logcat -d -b crash"):
         raise SystemExit("DroidPilot crashed:\n" + shell("logcat -d -b crash")[-6000:])
     step("all checks passed")

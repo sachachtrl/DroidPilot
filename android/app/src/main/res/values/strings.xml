@@ -36,7 +36,7 @@
     <string name="collected_at">Collected at %1$s</string>
     <string name="view_details">View details</string>
     <string name="about_privacy_title">Privacy</string>
-    <string name="about_privacy">DroidPilot has no access to the internet. It requests two Android permissions, to read the network state and to list installed apps. GrapheneOS may also grant it the Sensors permission, as it does for other apps by default. DroidPilot does not read any sensor. Extended access through Shizuku is optional and stays off until you allow it. The information shown is read on this device, kept in memory only, and never sent anywhere.</string>
+    <string name="about_privacy">DroidPilot has no access to the internet. It requests two Android permissions, to read the network state and to list installed apps. GrapheneOS may also grant it the Sensors permission, as it does for other apps by default. DroidPilot does not read any sensor. Extended access through Shizuku is optional and stays off until you allow it. The information shown is read on this device, kept in memory unless you save a report, and never sent anywhere by DroidPilot.</string>
     <string name="about_readonly_title">Read-only</string>
     <string name="about_readonly">DroidPilot does not change any setting on your device.</string>
     <string name="about_license_title">License</string>
@@ -150,4 +150,16 @@
     <string name="crash_java">App exception</string>
     <string name="crash_native">Native crash</string>
     <string name="crash_unknown_process">Unknown process</string>
+    <string name="nav_report">Report for an AI agent</string>
+    <string name="report_create">Create a report</string>
+    <string name="report_summary">Save a file that an AI agent can read on your computer.</string>
+    <string name="report_explanation">Choose what to include, check the content, then save the file. DroidPilot sends nothing. An AI agent that reads the file may send its content to its provider.</string>
+    <string name="report_apps">Installed apps and permissions</string>
+    <string name="report_addresses">IP addresses and DNS servers</string>
+    <string name="report_crashes">Recent crashes (may contain personal data)</string>
+    <string name="report_prepare">Prepare the report</string>
+    <string name="report_save">Save the file</string>
+    <string name="report_saved">Report saved.</string>
+    <string name="report_failed">The report could not be saved. Prepare it again and retry.</string>
+    <string name="report_preview">Exact content of the file</string>
 </resources>

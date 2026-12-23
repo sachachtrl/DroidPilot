@@ -42,6 +42,7 @@ enum class Destination(
     Network("network", R.string.nav_network, R.drawable.ic_network),
     Extended("extended", R.string.nav_extended, null),
     Crashes("crashes", R.string.nav_crashes, null),
+    Report("report", R.string.nav_report, null),
     About("about", R.string.nav_about, null),
 }
 
@@ -155,6 +156,16 @@ fun DroidPilotApp(application: DroidPilotApplication) {
                 )
             }
             composable(Destination.Network.route) { NetworkScreen(networkState, network::refresh) }
+            composable(Destination.Report.route) {
+                val report = viewModel { ReportViewModel(application.reportExporter) }
+                ReportScreen(
+                    state = report.state.collectAsStateWithLifecycle().value,
+                    extendedAccess = extendedAccess,
+                    onToggle = report::toggle,
+                    onPrepare = report::prepare,
+                    onSave = report::save,
+                )
+            }
             composable(Destination.About.route) { AboutScreen() }
         }
     }

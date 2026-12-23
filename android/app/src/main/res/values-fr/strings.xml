@@ -35,7 +35,7 @@
     <string name="collected_at">Collecté à %1$s</string>
     <string name="view_details">Voir les détails</string>
     <string name="about_privacy_title">Confidentialité</string>
-    <string name="about_privacy">DroidPilot n\'a pas accès à Internet. Il demande deux permissions Android : lire l\'état du réseau et lister les applis installées. GrapheneOS peut aussi lui accorder la permission Capteurs, comme aux autres applis par défaut. DroidPilot ne lit aucun capteur. L\'accès étendu avec Shizuku est facultatif et reste désactivé tant que vous ne l\'autorisez pas. Les informations affichées sont lues sur cet appareil, conservées uniquement en mémoire et jamais envoyées.</string>
+    <string name="about_privacy">DroidPilot n\'a pas accès à Internet. Il demande deux permissions Android : lire l\'état du réseau et lister les applis installées. GrapheneOS peut aussi lui accorder la permission Capteurs, comme aux autres applis par défaut. DroidPilot ne lit aucun capteur. L\'accès étendu avec Shizuku est facultatif et reste désactivé tant que vous ne l\'autorisez pas. Les informations affichées sont lues sur cet appareil, conservées en mémoire sauf si vous enregistrez un rapport, et jamais envoyées par DroidPilot.</string>
     <string name="about_readonly_title">Lecture seule</string>
     <string name="about_readonly">DroidPilot ne modifie aucun réglage de votre appareil.</string>
     <string name="about_license_title">Licence</string>
@@ -149,4 +149,16 @@
     <string name="crash_java">Exception de l\'appli</string>
     <string name="crash_native">Plantage natif</string>
     <string name="crash_unknown_process">Processus inconnu</string>
+    <string name="nav_report">Rapport pour une IA</string>
+    <string name="report_create">Créer un rapport</string>
+    <string name="report_summary">Enregistrez un fichier qu\'une IA pourra lire sur votre ordinateur.</string>
+    <string name="report_explanation">Choisissez le contenu, vérifiez-le, puis enregistrez le fichier. DroidPilot n\'envoie rien. Une IA qui lit ce fichier peut en transmettre le contenu à son fournisseur.</string>
+    <string name="report_apps">Applis installées et permissions</string>
+    <string name="report_addresses">Adresses IP et serveurs DNS</string>
+    <string name="report_crashes">Plantages récents (peuvent contenir des données personnelles)</string>
+    <string name="report_prepare">Préparer le rapport</string>
+    <string name="report_save">Enregistrer le fichier</string>
+    <string name="report_saved">Rapport enregistré.</string>
+    <string name="report_failed">Le rapport n\'a pas pu être enregistré. Préparez-le à nouveau et réessayez.</string>
+    <string name="report_preview">Contenu exact du fichier</string>
 </resources>

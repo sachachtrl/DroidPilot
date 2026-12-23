@@ -1,0 +1,28 @@
+{
+  "name": "droidpilot-mcp",
+  "version": "0.4.0-alpha.1",
+  "description": "MCP server that lets AI agents read DroidPilot reports",
+  "license": "GPL-3.0-only",
+  "private": true,
+  "type": "module",
+  "bin": {
+    "droidpilot-mcp": "dist/index.js"
+  },
+  "engines": {
+    "node": ">=22.18"
+  },
+  "scripts": {
+    "build": "tsc",
+    "check": "tsc --noEmit -p tsconfig.test.json",
+    "test": "npm run check && npm run build && node --test tests/*.test.ts"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/server": "^2.6.0",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@modelcontextprotocol/client": "^2.6.0",
+    "@types/node": "^22.20.8",
+    "typescript": "^7.1.2"
+  }
+}
