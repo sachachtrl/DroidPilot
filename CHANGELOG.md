@@ -7,6 +7,7 @@ Versions follow [Semantic Versioning](https://semver.org/).
 ### Added
 
 - MCP server: `list_reports` and `compare_reports` show what changed between two exports, and a prompt to review it.
+- MCP server: `detect_anomalies` applies published rules to the newest report, and checks storage and battery capacity trends when there are enough reports.
 
 ### Verified
 
