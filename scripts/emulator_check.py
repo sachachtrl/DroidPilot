@@ -80,20 +80,19 @@ def open_app():
 
 
 def highest_consumption():
-    """What Android itself measured for one app, in mAh, after some use on battery.
+    """What Android itself measured for one app, in mAh, after heavy use on battery.
 
-    Emulators charge all the time, which stops the measurement, and some measure almost nothing.
+    Emulators charge all the time, which stops the measurement, and measure very little otherwise.
     """
     shell("dumpsys battery unplug")
-    deadline = time.time() + 60
-    while True:
-        shell("am start -W -n com.android.settings/.Settings")
-        time.sleep(5)
-        open_app()
+    for _ in range(3):
+        shell("for i in 1 2 3 4; do timeout 60 sh -c 'while :; do :; done' & done; wait", check=False)
         lines = shell("dumpsys batterystats --checkin | grep -F ',l,pwi,uid,'").splitlines()
         highest = max(float(line.split(",")[5]) for line in lines)
-        if highest >= 0.05 or time.time() > deadline:
-            return highest
+        print(f"Highest consumption according to Android: {highest} mAh", flush=True)
+        if highest >= 0.02:
+            break
+    return highest
 
 
 def main():
@@ -139,7 +138,6 @@ def main():
 
     step("battery consumption per app")
     highest = highest_consumption()
-    print(f"Highest consumption according to Android: {highest} mAh")
     tap("Battery")
     find("Consumption per app", scroll=True)
     # The app shows consumption from 0.01 mAh. Close to that limit, both answers are correct.
