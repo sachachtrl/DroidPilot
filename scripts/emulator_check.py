@@ -102,6 +102,12 @@ def main():
     step("Shizuku running, permission requested")
     base = shell(f"pm path {SHIZUKU}").removeprefix("package:").removesuffix("base.apk")
     print(shell(f"{base}lib/x86_64/libshizuku.so"))
+    if int(shell("getprop ro.build.version.sdk")) >= 37:
+        # Shizuku 13.6.0 cannot list apps on Android 17, so it only reaches apps opened after it.
+        time.sleep(5)
+        open_app()
+        tap("Recent crashes", scroll=True)
+        tap("Extended access")
     find(r"Shizuku is running\. DroidPilot is not authorized yet\.")
     tap("Allow in Shizuku")
     screenshot("3-permission-dialog")

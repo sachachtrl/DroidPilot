@@ -11,17 +11,20 @@ concurrency:
   group: emulator-${{ github.ref }}
   cancel-in-progress: true
 
-env:
-  # avdmanager and the emulator otherwise look in different directories on GitHub runners.
-  ANDROID_AVD_HOME: /home/runner/.android/avd
-  SYSTEM_IMAGE: system-images;android-37.2;default;x86_64
-  SHIZUKU_URL: https://github.com/RikkaApps/Shizuku/releases/download/v13.6.0/shizuku-v13.6.0.r1086.2650830c-release.apk
-  SHIZUKU_SHA256: 6e273ab0e991c4e79bc8b1bbb9b9dd739ccac1a8712a541a214078886b7b790f
-
 jobs:
   check:
     runs-on: ubuntu-latest
     timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        android: ['36', '37.2']
+    env:
+      # avdmanager and the emulator otherwise look in different directories on GitHub runners.
+      ANDROID_AVD_HOME: /home/runner/.android/avd
+      SYSTEM_IMAGE: system-images;android-${{ matrix.android }};default;x86_64
+      SHIZUKU_URL: https://github.com/RikkaApps/Shizuku/releases/download/v13.6.0/shizuku-v13.6.0.r1086.2650830c-release.apk
+      SHIZUKU_SHA256: 6e273ab0e991c4e79bc8b1bbb9b9dd739ccac1a8712a541a214078886b7b790f
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -62,7 +65,7 @@ jobs:
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: screenshots
+          name: screenshots-${{ matrix.android }}
           path: |
             screenshots
             emulator.log
