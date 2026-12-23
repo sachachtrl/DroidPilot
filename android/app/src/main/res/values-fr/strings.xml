@@ -35,7 +35,7 @@
     <string name="collected_at">Collecté à %1$s</string>
     <string name="view_details">Voir les détails</string>
     <string name="about_privacy_title">Confidentialité</string>
-    <string name="about_privacy">DroidPilot n\'a pas accès à Internet. Il utilise deux permissions Android : lire l\'état du réseau et lister les applis installées. Les informations affichées sont lues sur cet appareil, conservées uniquement en mémoire et jamais envoyées.</string>
+    <string name="about_privacy">DroidPilot n\'a pas accès à Internet. Il demande deux permissions Android : lire l\'état du réseau et lister les applis installées. GrapheneOS peut aussi lui accorder la permission Capteurs, comme aux autres applis par défaut. DroidPilot ne lit aucun capteur. Les informations affichées sont lues sur cet appareil, conservées uniquement en mémoire et jamais envoyées.</string>
     <string name="about_readonly_title">Lecture seule</string>
     <string name="about_readonly">DroidPilot ne modifie aucun réglage de votre appareil.</string>
     <string name="about_license_title">Licence</string>

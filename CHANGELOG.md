@@ -2,6 +2,20 @@
 
 Versions follow [Semantic Versioning](https://semver.org/).
 
+## Unreleased
+
+### Added
+
+- Automated build, tests and lint on GitHub for every push and pull request.
+
+### Fixed
+
+- The About screen and the documentation now mention the Sensors permission that GrapheneOS can grant by default.
+
+### Verified
+
+- 0.2.0-alpha.1 on a physical GrapheneOS device running Android 17: dashboard, battery, network and app inventory. The app detail screen has not been checked yet.
+
 ## 0.2.0-alpha.1 - 2026-12-23
 
 ### Added

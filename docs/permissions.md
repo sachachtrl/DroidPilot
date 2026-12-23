@@ -33,5 +33,6 @@ Data is kept in memory only: it is not saved, logged or transmitted. Backups are
 
 ## GrapheneOS
 
-- The Network and Sensors toggles do not apply to DroidPilot, which requests neither.
+- The Network toggle does not apply to DroidPilot, which does not request `INTERNET`.
+- GrapheneOS can grant its own Sensors permission (`OTHER_SENSORS`) to apps by default, even when they do not request it. DroidPilot can therefore list itself with one sensitive permission granted. It reads no sensor, so this permission can be denied without losing anything.
 - GrapheneOS [advises against](https://grapheneos.org/usage) trusting a computer over ADB inside the OS. Installing the APK directly on the phone avoids that.

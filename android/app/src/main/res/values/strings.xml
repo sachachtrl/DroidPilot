@@ -36,7 +36,7 @@
     <string name="collected_at">Collected at %1$s</string>
     <string name="view_details">View details</string>
     <string name="about_privacy_title">Privacy</string>
-    <string name="about_privacy">DroidPilot has no access to the internet. It uses two Android permissions, to read the network state and to list installed apps. The information shown is read on this device, kept in memory only, and never sent anywhere.</string>
+    <string name="about_privacy">DroidPilot has no access to the internet. It requests two Android permissions, to read the network state and to list installed apps. GrapheneOS may also grant it the Sensors permission, as it does for other apps by default. DroidPilot does not read any sensor. The information shown is read on this device, kept in memory only, and never sent anywhere.</string>
     <string name="about_readonly_title">Read-only</string>
     <string name="about_readonly">DroidPilot does not change any setting on your device.</string>
     <string name="about_license_title">License</string>
