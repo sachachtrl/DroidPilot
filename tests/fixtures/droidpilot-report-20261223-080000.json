@@ -27,6 +27,15 @@
         "memoryAvailableBytes": 25
       }
     },
+    "security": {
+      "collectedAt": "2026-12-23T07:59:58Z",
+      "data": {
+        "developerOptions": true,
+        "usbDebugging": true,
+        "screenLock": false,
+        "storageEncrypted": { "unavailable": "not_reported" }
+      }
+    },
     "apps": {
       "collectedAt": "2026-12-23T07:59:58Z",
       "data": [

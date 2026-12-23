@@ -27,7 +27,8 @@ async function withServer(
       const result = await client.callTool({ name, arguments: args });
       const content = result.content[0];
       assert.ok(content?.type === 'text');
-      return result.isError ? { error: content.text } : JSON.parse(content.text);
+      if (result.isError) return { error: content.text };
+      return content.text.startsWith('{') ? JSON.parse(content.text) : content.text;
     }, client);
   } finally {
     await client.close();
@@ -38,6 +39,7 @@ test('every tool is declared read-only', () =>
   withServer(FIXTURES, async (_, client) => {
     const { tools } = await client.listTools();
     assert.deepEqual(tools.map((tool) => tool.name).sort(), [
+      'create_diagnostic_report',
       'get_app_permissions',
       'get_battery_stats',
       'get_battery_usage',
@@ -45,7 +47,9 @@ test('every tool is declared read-only', () =>
       'get_network_info',
       'get_recent_crashes',
       'get_report_info',
+      'get_security_status',
       'list_installed_apps',
+      'run_security_audit',
     ]);
     assert.ok(tools.every((tool) => tool.annotations?.readOnlyHint));
   }));
@@ -54,6 +58,7 @@ test('sections are returned with their unavailable values', () =>
   withServer(FIXTURES, async (call) => {
     const { sections } = JSON.parse(readFileSync(REPORT, 'utf8'));
     assert.deepEqual(await call('get_device_info'), sections.device);
+    assert.deepEqual(await call('get_security_status'), sections.security);
     assert.deepEqual(await call('get_battery_stats'), sections.battery);
     assert.deepEqual(await call('get_battery_usage'), sections.batteryUsage);
     assert.deepEqual(await call('get_network_info'), sections.network);
@@ -79,6 +84,84 @@ test('one app shows its permissions, an unknown app is an error', () =>
     const { app } = await call('get_app_permissions', { packageName: 'org.example.maps' });
     assert.deepEqual(app.permissions.sensitiveNotGranted, ['android.permission.CAMERA']);
     assert.match((await call('get_app_permissions', { packageName: 'missing' })).error, /No app named missing/);
+  }));
+
+test('the security audit separates findings from what it could not check', () =>
+  withServer(FIXTURES, async (call) => {
+    const { findings, notChecked } = await call('run_security_audit');
+    const level = (check: string) => findings.find((finding: { check: string }) => finding.check === check)?.level;
+
+    assert.equal(level('Security patch age'), 'ok');
+    assert.equal(level('USB debugging'), 'recommendation');
+    assert.equal(level('Developer options'), 'information');
+    assert.equal(level('Screen lock'), 'recommendation');
+    assert.equal(level('Storage encryption'), undefined);
+    assert.ok(notChecked.some((item: { check: string }) => item.check === 'Storage encryption'));
+    assert.equal(level('Apps with access to: precise location'), 'information');
+    // Requested but not granted, so it must not be reported as access.
+    assert.equal(level('Apps with access to: camera'), undefined);
+    assert.ok(!JSON.stringify(findings).includes('com.android.settings'));
+  }));
+
+test('a report made before 0.5.0 is still read', () => {
+  const old = mkdtempSync(join(directory, 'old-'));
+  const report = JSON.parse(readFileSync(REPORT, 'utf8'));
+  delete report.sections.security;
+  report.exportedAt = '2027-06-01T00:00:00Z';
+  writeFileSync(join(old, 'droidpilot-report-1.json'), JSON.stringify(report));
+  return withServer(old, async (call) => {
+    assert.deepEqual(await call('get_security_status'), { unavailable: 'not_in_report' });
+    const { findings, notChecked } = await call('run_security_audit');
+    assert.deepEqual([findings[0].check, findings[0].level], ['Security patch age', 'recommendation']);
+    assert.ok(notChecked.some((item: { reason: string }) => item.reason === 'not_in_report'));
+  });
+});
+
+const DIAGNOSIS = {
+  problem: 'The phone is slow',
+  summary: 'Little memory is available.',
+  observations: [
+    { statement: 'Memory available', source: 'device/memoryAvailableBytes' },
+    { statement: 'Target of Maps', source: 'apps/org.example.maps/targetSdk' },
+  ],
+  anomalies: [{ statement: 'Usage of Maps', sources: ['batteryUsage/Maps/milliampHours'] }],
+  explanation: 'A hypothesis.',
+  confidence: { level: 'low', reason: 'One snapshot.' },
+  nextSteps: ['Export again later.'],
+  missingInformation: ['Memory per app'],
+};
+
+test('a diagnosis shows the real values and what is missing', () =>
+  withServer(FIXTURES, async (call) => {
+    const text = await call('create_diagnostic_report', DIAGNOSIS);
+    assert.match(text, /Memory available \(`device\/memoryAvailableBytes` = `25`\)/);
+    assert.match(text, /`apps\/org\.example\.maps\/targetSdk` = `37`/);
+    assert.match(text, /`batteryUsage\/Maps\/milliampHours` = `1\.5`/);
+    assert.match(text, /Section `crashes`: excluded_by_user/);
+    assert.match(text, /- Memory per app/);
+  }));
+
+test('a diagnosis cannot rely on invented or unknown values', () =>
+  withServer(FIXTURES, async (call) => {
+    for (const [source, message] of [
+      ['memory/free', /no section "memory"/],
+      ['battery/wear', /no field "wear"/],
+      ['battery/constructor', /no field "constructor"/],
+      ['apps/com.invented', /no item "com\.invented"/],
+      ['battery/cycleCount', /unknown \(unsupported\)/],
+      ['crashes/0', /section is unavailable \(excluded_by_user\)/],
+    ] as const) {
+      const observations = [{ statement: 'Fact', source }];
+      assert.match((await call('create_diagnostic_report', { ...DIAGNOSIS, observations })).error, message);
+    }
+  }));
+
+test('prompts guide the investigation', () =>
+  withServer(FIXTURES, async (_, client) => {
+    const { prompts } = await client.listPrompts();
+    assert.deepEqual(prompts.map((prompt) => prompt.name).sort(), ['battery_review', 'investigate', 'security_review']);
+    const { messages } = await client.getPrompt({ name: 'investigate', arguments: { problem: 'It overheats' } });
+    assert.match(JSON.stringify(messages), /It overheats.*create_diagnostic_report/);
   }));
 
 test('invalid tool input is rejected', () =>
@@ -121,6 +204,9 @@ test('a report exported by the app is readable', { skip: !process.env['DROIDPILO
   withServer(process.env['DROIDPILOT_REPORT']!, async (call) => {
     assert.ok((await call('get_device_info')).data.apiLevel >= 31);
     assert.ok((await call('get_battery_stats')).data.levelPercent > 0);
+    // The emulator is driven through USB debugging.
+    assert.equal((await call('get_security_status')).data.usbDebugging, true);
+    assert.ok((await call('run_security_audit')).findings.length > 0);
     assert.equal((await call('get_network_info')).data.addresses.unavailable, 'excluded_by_user');
     assert.ok((await call('list_installed_apps', { includeSystem: true })).installed > 50);
     assert.ok((await call('get_recent_crashes')).unavailable);

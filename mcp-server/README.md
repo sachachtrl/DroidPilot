@@ -28,20 +28,37 @@ Given a directory, the server reads the newest `droidpilot-report-*.json` by nam
 
 ## Tools
 
-All tools are read-only.
+All tools are read-only. An older app version may not provide every section: the server then answers `not_in_report`.
 
 | Tool | Returns |
 |---|---|
 | `get_report_info` | Export time, age, and sections present |
 | `get_device_info` | Identity, Android version, processor, storage, memory |
+| `get_security_status` | Screen lock, encryption, developer options, USB debugging |
 | `list_installed_apps` | Apps, with search, sorting and paging |
 | `get_app_permissions` | One app with its requested and granted permissions |
 | `get_battery_stats` | Level, temperature, health, charge cycles |
 | `get_battery_usage` | Consumption per app (needs Shizuku on the phone) |
 | `get_network_info` | Active network, and addresses and DNS if shared |
 | `get_recent_crashes` | Recent crashes (needs Shizuku on the phone) |
+| `run_security_audit` | Result of fixed security rules, and what was not checked |
+| `create_diagnostic_report` | Structured diagnosis as Markdown. Rejects sources that are not in the report |
 
-A value that is not known is returned as `{"unavailable": "<reason>"}`. The reason is `not_reported`, `unsupported`, `restricted`, `error`, or `excluded_by_user`.
+## Investigations
+
+Ask your question normally: the server tells the agent how to investigate. Clients that support MCP prompts also offer:
+
+| Prompt | Purpose |
+|---|---|
+| `investigate` | Investigate a problem that you describe |
+| `security_review` | Settings, updates and app access |
+| `battery_review` | Battery condition and consumption |
+
+In Claude Code, type `/` and search for `droidpilot`.
+
+The final report shows the real value of every source next to the agent's statement. The server cannot check the interpretation, so read both.
+
+A value that is not known is returned as `{"unavailable": "<reason>"}`. The reason is `not_reported`, `unsupported`, `restricted`, `error`, `excluded_by_user`, or `not_in_report`.
 
 ## Test
 
