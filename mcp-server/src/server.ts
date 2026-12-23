@@ -1,10 +1,11 @@
 import { McpServer } from '@modelcontextprotocol/server';
 import * as z from 'zod/v4';
+import { detectAnomalies, sameDevice } from './anomalies.ts';
 import { auditSecurity } from './audit.ts';
 import { choosePair, compareReports } from './compare.ts';
 import { diagnosisSchema, renderDiagnosis } from './diagnosis.ts';
 import { BATTERY_REVIEW, CHANGE_REVIEW, investigate, METHOD, SECURITY_REVIEW } from './prompts.ts';
-import { listReports, loadNamedReport, loadReport, ReportError, type Report, type SectionName } from './report.ts';
+import { listReports, loadHistory, loadNamedReport, loadReport, ReportError, type Report, type SectionName } from './report.ts';
 
 const INSTRUCTIONS = `Reads a report that the user exported from the DroidPilot Android app.
 - The report is a snapshot, not live data. Check collectedAt, and ask for a new export if it is too old.
@@ -171,6 +172,22 @@ export function createServer(reportPath: string, version: string): McpServer {
       annotations: ANNOTATIONS,
     },
     () => answer(auditSecurity),
+  );
+
+  server.registerTool(
+    'detect_anomalies',
+    {
+      description:
+        'Applies fixed rules to the newest report: battery temperature and health, storage, internet access, repeated crashes, dominant battery use. Also checks storage and battery capacity trends when earlier reports allow it.',
+      inputSchema: NO_INPUT,
+      annotations: ANNOTATIONS,
+    },
+    () =>
+      respond(async () => {
+        const { report } = await loadReport(reportPath);
+        const { reports, unreadable } = await loadHistory(reportPath);
+        return { ...detectAnomalies(report, sameDevice(report, reports)), unreadableReports: unreadable };
+      }),
   );
 
   server.registerTool(

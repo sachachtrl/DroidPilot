@@ -1,7 +1,7 @@
 /** The method every agent receives, whatever its model or client. */
 export const METHOD = `How to investigate:
 1. Restate the problem and decide which facts would explain it.
-2. Call get_report_info: check the age of the report and which sections exist.
+2. Call get_report_info: check the age of the report and which sections exist. Call detect_anomalies for a first overview.
 3. Read only the sections you need. Follow up on what you find, for example from battery usage to the permissions of one app.
 4. Verify before concluding: look for facts that contradict each hypothesis, and correlate times.
 5. Call create_diagnostic_report. Every observation needs the path of its source, and the server adds the real value.

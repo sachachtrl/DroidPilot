@@ -50,6 +50,8 @@ For AI agents: collectors → `ReportExporter` → preview → file saved by the
 
 **The history is the directory of reports.** The user decides which reports to keep, and the server stores nothing. `compare_reports` never treats an unknown value as a change, and separates measurements that always vary, such as the battery level, from changes of the device. A report does not name the Android user, so a different installation date of DroidPilot triggers a warning that the reports may come from different profiles.
 
+**Anomalies come from published rules, not from a learned baseline.** A few reports are not enough to know what is usual for a device. Every rule shows its value and its limit, and a rule without enough data is listed as not checked. Memory in use is left out, because Android fills it on purpose.
+
 **No dependency injection framework.** `DroidPilotApplication` creates the collectors.
 
 **GrapheneOS is not detected.** The build number is shown as reported. Guessing the operating system from build strings would be unreliable; hardware attestation is a candidate for the Security Auditor.

@@ -5,6 +5,7 @@ import * as z from 'zod/v4';
 /** Mirrors ReportExporter.kt. Bump formatVersion on both sides for any incompatible change. */
 const FORMAT_VERSION = 1;
 const MAX_BYTES = 20 * 1024 * 1024;
+const MAX_HISTORY = 60;
 const FILE_NAME = /^droidpilot-report-.*\.json$/;
 
 const unavailable = z.object({ unavailable: z.string(), detail: z.string().optional() });
@@ -151,6 +152,24 @@ export async function listReports(path: string): Promise<string[]> {
   return (await readdir(path)).filter((name) => FILE_NAME.test(name)).sort();
 }
 
+/** Loads the most recent reports, oldest first. Unreadable files are counted instead of failing. */
+export async function loadHistory(path: string): Promise<{ reports: Report[]; unreadable: number }> {
+  if (await isFile(path)) return { reports: [], unreadable: 0 };
+  const reports: Report[] = [];
+  let unreadable = 0;
+  for (const name of (await listReports(path)).slice(-MAX_HISTORY)) {
+    try {
+      reports.push(await loadNamedReport(path, name));
+    } catch (error) {
+      if (!(error instanceof ReportError)) throw error;
+      unreadable++;
+    }
+  }
+  return { reports, unreadable };
+}
+
+const isFile = (path: string) => stat(path).then((info) => info.isFile(), () => false);
+
 async function readReport(file: string): Promise<{ file: string; report: Report }> {
   const { size } = await stat(file);
   if (size > MAX_BYTES) throw new ReportError(`The report is larger than ${MAX_BYTES} bytes: ${file}`);
@@ -180,7 +199,7 @@ async function readReport(file: string): Promise<{ file: string; report: Report 
 }
 
 async function locate(path: string): Promise<string> {
-  if (await stat(path).then((info) => info.isFile(), () => false)) return path;
+  if (await isFile(path)) return path;
   const newest = (await listReports(path)).at(-1);
   if (newest === undefined) {
     throw new ReportError(

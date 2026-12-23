@@ -41,6 +41,7 @@ test('every tool is declared read-only', () =>
     assert.deepEqual(tools.map((tool) => tool.name).sort(), [
       'compare_reports',
       'create_diagnostic_report',
+      'detect_anomalies',
       'get_app_permissions',
       'get_battery_stats',
       'get_battery_usage',
@@ -261,6 +262,106 @@ test('a comparison needs two known reports', async () => {
   });
 });
 
+type Edit = (sections: any) => void;
+
+/** Writes one report per entry, exported the given number of days after the fixture. */
+function reports(entries: [day: number, edit: Edit][]) {
+  const path = mkdtempSync(join(directory, 'anomalies-'));
+  for (const [day, edit] of entries) {
+    const report = JSON.parse(readFileSync(REPORT, 'utf8'));
+    const time = new Date(Date.parse(report.exportedAt) + day * 86_400_000).toISOString();
+    report.exportedAt = time;
+    report.sections.device.data.storageTotalBytes = 100;
+    edit(report.sections);
+    writeFileSync(join(path, `droidpilot-report-${time.replace(/\D/g, '')}.json`), JSON.stringify(report));
+  }
+  return path;
+}
+
+const checks = (items: { check: string }[]) => items.map((item) => item.check);
+
+test('a normal report has no anomaly, and unknown values are not called normal', () =>
+  withServer(FIXTURES, async (call) => {
+    const result = await call('detect_anomalies');
+    assert.deepEqual(result.anomalies, []);
+    assert.equal(result.normal.length, 4);
+    assert.deepEqual(checks(result.notChecked), [
+      'Free storage',
+      'Repeated crashes',
+      'Storage trend',
+      'Battery capacity trend',
+    ]);
+    assert.equal(result.notChecked[1].reason, 'excluded_by_user');
+  }));
+
+test('anomalies cite sources that a diagnosis accepts', () => {
+  const crash = { time: '2026-12-23T07:00:00Z', process: 'app.bad', kind: 'java', summary: 'Error' };
+  const path = reports([
+    [
+      0,
+      (sections) => {
+        Object.assign(sections.battery.data, { temperatureCelsius: 45, health: 'overheat' });
+        sections.device.data.storageFreeBytes = 9;
+        sections.network.data.internetValidated = false;
+        sections.batteryUsage.data = [
+          { name: 'Maps', uid: 1, milliampHours: 400 },
+          { name: 'Other', uid: 2, milliampHours: 600 / 11 },
+        ];
+        const data = [{ ...crash, process: 'app.good' }, crash, crash, crash];
+        sections.crashes = { collectedAt: '2026-12-23T07:59:58Z', data };
+      },
+    ],
+  ]);
+  return withServer(path, async (call) => {
+    const { anomalies } = await call('detect_anomalies');
+    assert.deepEqual(checks(anomalies), [
+      'Battery temperature',
+      'Battery health',
+      'Free storage',
+      'Internet access',
+      'Repeated crashes',
+      'Battery use by one app',
+    ]);
+    const observations = anomalies.flatMap((item: { check: string; sources: string[] }) =>
+      item.sources.map((source) => ({ statement: item.check, source })),
+    );
+    const text = await call('create_diagnostic_report', { ...DIAGNOSIS, anomalies: [], observations: observations });
+    assert.match(text, /`crashes\/1` = `\{.*app\.bad/);
+  });
+});
+
+test('trends need enough reports of the same model', async () => {
+  const battery = (milliampHours: number): Edit => (sections) =>
+    Object.assign(sections.battery.data, { levelPercent: 50, remainingChargeMicroampHours: milliampHours * 500 });
+  const storage = (free: number): Edit => (sections) => void (sections.device.data.storageFreeBytes = free);
+
+  // Day 0 is too old for the storage window, and the other model is ignored.
+  await withServer(
+    reports([
+      [0, storage(95)],
+      [40, storage(70)],
+      [45, (sections) => Object.assign(sections.device.data, { codename: 'other', storageFreeBytes: 99 })],
+      [50, storage(50)],
+    ]),
+    async (call) => {
+      const result = await call('detect_anomalies');
+      assert.equal(result.reportsUsedForTrends, 3);
+      assert.deepEqual(checks(result.anomalies), ['Storage trend']);
+      assert.match(result.anomalies[0].detail, /-20\.0 points of the total in 10\.0 days/);
+    },
+  );
+
+  const worn: [number, Edit][] = [0, 1, 2, 38, 39, 40].map((day) => [day, battery(day < 10 ? 5000 : 4400)]);
+  await withServer(reports(worn), async (call) => {
+    const { anomalies } = await call('detect_anomalies');
+    assert.deepEqual(checks(anomalies), ['Battery capacity trend']);
+    assert.match(anomalies[0].detail, /from 5000 to 4400 mAh/);
+  });
+  await withServer(reports(worn.slice(1)), async (call) => {
+    assert.ok(checks((await call('detect_anomalies')).notChecked).includes('Battery capacity trend'));
+  });
+});
+
 test('prompts guide the investigation', () =>
   withServer(FIXTURES, async (_, client) => {
     const { prompts } = await client.listPrompts();
@@ -318,6 +419,7 @@ test('a report exported by the app is readable', { skip: !process.env['DROIDPILO
     const { usbDebugging } = (await call('get_security_status')).data;
     assert.ok(usbDebugging === true || usbDebugging.unavailable === 'restricted', JSON.stringify(usbDebugging));
     assert.ok((await call('run_security_audit')).findings.length > 0);
+    assert.ok((await call('detect_anomalies')).normal.length > 0);
     assert.equal((await call('get_network_info')).data.addresses.unavailable, 'excluded_by_user');
     assert.ok((await call('list_installed_apps', { includeSystem: true })).installed > 50);
     assert.ok((await call('get_recent_crashes')).unavailable);
