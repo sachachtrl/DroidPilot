@@ -43,7 +43,13 @@ jobs:
           sudo udevadm trigger --name-match=kvm
       - name: Build
         working-directory: android
-        run: ./gradlew assembleDebug --console=plain
+        run: ./gradlew assembleRelease --console=plain
+      - name: Sign with a throwaway key
+        run: |
+          TOOLS="$ANDROID_HOME/build-tools/36.0.0"
+          keytool -genkeypair -keystore throwaway.p12 -storepass throwaway -alias key -keyalg RSA -dname CN=throwaway
+          "$TOOLS/zipalign" -P 16 4 android/app/build/outputs/apk/release/app-release-unsigned.apk aligned.apk
+          "$TOOLS/apksigner" sign --ks throwaway.p12 --ks-pass pass:throwaway --out checked.apk aligned.apk
       - name: Install the emulator
         run: |
           set +o pipefail
@@ -62,7 +68,7 @@ jobs:
         run: |
           curl -sSfL "$SHIZUKU_URL" -o shizuku.apk
           echo "$SHIZUKU_SHA256  shizuku.apk" | sha256sum --check
-          python3 scripts/emulator_check.py android/app/build/outputs/apk/debug/app-debug.apk shizuku.apk screenshots
+          python3 scripts/emulator_check.py checked.apk shizuku.apk screenshots
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: 24
@@ -76,7 +82,7 @@ jobs:
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: apk
-          path: android/app/build/outputs/apk/debug/app-debug.apk
+          path: android/app/build/outputs/apk/release/app-release-unsigned.apk
           retention-days: 14
       - name: Save screenshots
         if: always()

@@ -1,6 +1,6 @@
 {
   "name": "droidpilot-mcp",
-  "version": "0.5.0-alpha.1",
+  "version": "1.0.0-rc.1",
   "description": "MCP server that lets AI agents read DroidPilot reports",
   "license": "GPL-3.0-only",
   "private": true,

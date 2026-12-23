@@ -10,7 +10,10 @@ android {
 
     buildFeatures { aidl = true }
 
-    defaultConfig { minSdk = 31 }
+    defaultConfig {
+        minSdk = 31
+        consumerProguardFiles("consumer-rules.pro")
+    }
 
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17

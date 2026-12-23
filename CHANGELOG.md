@@ -2,7 +2,13 @@
 
 Versions follow [Semantic Versioning](https://semver.org/).
 
-## Unreleased
+## 1.0.0-rc.1 - 2026-12-23
+
+### Changed
+
+- **Uninstall the 0.x alphas first.** Releases are now signed with a dedicated key instead of a test key, so Android refuses to install over them. Nothing is lost: DroidPilot keeps no data.
+- The APK is optimized and no longer debuggable. Class names stay readable.
+- The emulator checks run on the optimized APK.
 
 ### Added
 
