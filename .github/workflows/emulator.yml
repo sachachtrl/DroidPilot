@@ -12,6 +12,8 @@ concurrency:
   cancel-in-progress: true
 
 env:
+  # avdmanager and the emulator otherwise look in different directories on GitHub runners.
+  ANDROID_AVD_HOME: /home/runner/.android/avd
   SYSTEM_IMAGE: system-images;android-37.2;default;x86_64
   SHIZUKU_URL: https://github.com/RikkaApps/Shizuku/releases/download/v13.6.0/shizuku-v13.6.0.r1086.2650830c-release.apk
   SHIZUKU_SHA256: 6e273ab0e991c4e79bc8b1bbb9b9dd739ccac1a8712a541a214078886b7b790f
@@ -40,6 +42,7 @@ jobs:
       - name: Install the emulator
         run: |
           set +o pipefail
+          mkdir -p "$ANDROID_AVD_HOME"
           TOOLS="$ANDROID_HOME/cmdline-tools/latest/bin"
           yes | "$TOOLS/sdkmanager" --install emulator platform-tools "$SYSTEM_IMAGE" | tail -3
           echo no | "$TOOLS/avdmanager" create avd -n check -k "$SYSTEM_IMAGE" -d pixel_6
