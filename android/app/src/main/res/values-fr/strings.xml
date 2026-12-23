@@ -161,4 +161,13 @@
     <string name="report_saved">Rapport enregistré.</string>
     <string name="report_failed">Le rapport n\'a pas pu être enregistré. Préparez-le à nouveau et réessayez.</string>
     <string name="report_preview">Contenu exact du fichier</string>
+    <string name="nav_security">Sécurité</string>
+    <string name="section_protection">Protection</string>
+    <string name="section_debugging">Débogage</string>
+    <string name="screen_lock">Verrouillage de l\'écran (code, schéma ou mot de passe)</string>
+    <string name="storage_encrypted">Stockage chiffré</string>
+    <string name="developer_options">Options pour les développeurs</string>
+    <string name="usb_debugging">Débogage USB</string>
+    <string name="usb_debugging_explanation">Le débogage USB donne à un ordinateur autorisé un accès étendu au téléphone. Laissez-le désactivé quand vous ne l\'utilisez pas.</string>
+    <string name="report_security">Réglages de sécurité</string>
 </resources>

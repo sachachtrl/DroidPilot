@@ -11,6 +11,7 @@ import io.github.sachachtrl.droidpilot.collectors.network.ActiveNetwork
 import io.github.sachachtrl.droidpilot.collectors.network.NetworkInfo
 import io.github.sachachtrl.droidpilot.collectors.network.PrivateDns
 import io.github.sachachtrl.droidpilot.collectors.network.Transport
+import io.github.sachachtrl.droidpilot.collectors.security.SecurityInfo
 import io.github.sachachtrl.droidpilot.core.Collector
 import io.github.sachachtrl.droidpilot.core.Reading
 import io.github.sachachtrl.droidpilot.core.Reading.Available
@@ -86,6 +87,7 @@ class ReportExporterTest {
     ) = ReportExporter(
         appVersion = "1.2.3",
         device = FakeCollector("device", DEVICE),
+        security = FakeCollector("security", SECURITY),
         apps = FakeCollector("apps", APPS),
         battery = FakeCollector("battery", BATTERY),
         network = FakeCollector("network", NETWORK),
@@ -133,6 +135,13 @@ private val DEVICE = DeviceInfo(
     storageFreeBytes = Available(50),
     memoryTotalBytes = Available(100),
     memoryAvailableBytes = Available(25),
+)
+
+private val SECURITY = SecurityInfo(
+    developerOptions = Available(true),
+    usbDebugging = Available(true),
+    screenLock = Available(false),
+    storageEncrypted = NOT_REPORTED,
 )
 
 private val APPS = listOf(

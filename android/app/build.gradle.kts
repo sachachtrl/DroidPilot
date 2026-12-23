@@ -13,8 +13,8 @@ android {
         applicationId = "io.github.sachachtrl.droidpilot"
         minSdk = 31
         targetSdk = 37
-        versionCode = 4
-        versionName = "0.4.0-alpha.1"
+        versionCode = 5
+        versionName = "0.5.0-alpha.1"
     }
 
     compileOptions {
@@ -33,6 +33,7 @@ dependencies {
     implementation(project(":collectors:battery"))
     implementation(project(":collectors:device"))
     implementation(project(":collectors:network"))
+    implementation(project(":collectors:security"))
     implementation(project(":integrations:shizuku"))
     implementation(project(":report"))
     implementation(platform(libs.compose.bom))

@@ -9,6 +9,7 @@ The Android project lives in `android/`, and the MCP server in `mcp-server/`. Th
 | `:collectors:apps` | Installed apps and their permissions | `:core` |
 | `:collectors:battery` | Battery state | `:core` |
 | `:collectors:network` | Active network and DNS configuration | `:core` |
+| `:collectors:security` | Screen lock, encryption, debugging settings | `:core` |
 | `:integrations:shizuku` | Optional extended access: battery consumption per app, recent crashes | `:core` |
 | `:report` | Report for AI agents, as JSON | `:core`, collectors, `:integrations:shizuku` |
 | `:app` | Compose UI, navigation, view models | all of the above |
@@ -37,9 +38,15 @@ For AI agents: collectors → `ReportExporter` → preview → file saved by the
 
 **The bridge to AI agents is a file.** The user selects, previews and saves a report, then copies it to the computer where the MCP server runs. The app needs no `INTERNET` permission, no open port and no pairing, and nothing leaves the phone without a visible action. The cost is that the data is a snapshot. A live connection would need an authenticated bridge and a documented change to the guarantee of no internet access.
 
-**The report format is versioned and tested on both sides.** `tests/fixtures` holds one report. The Android tests must produce it and the MCP server tests must read it. Fields are listed explicitly, so a new collector field is not shared until someone adds it. The server rejects a report that does not match the format. `formatVersion` changes with any incompatible change.
+**The report format is versioned and tested on both sides.** `tests/fixtures` holds one report. The Android tests must produce it and the MCP server tests must read it. Fields are listed explicitly, so a new collector field is not shared until someone adds it. The server rejects a report that does not match the format. `formatVersion` changes with any incompatible change; a new section is optional for the server, so older reports stay readable.
 
 **The MCP server is local and read-only.** It uses the official TypeScript SDK over stdio. Its path comes from the command line, so an agent cannot make it open another file.
+
+**AI diagnostics live in the MCP server, not in the app.** Any MCP client can use them with the model of its choice, including a local one, so DroidPilot depends on no AI provider and holds no API key. An assistant inside the app would need the `INTERNET` permission, or a model running on the phone.
+
+**An agent cannot invent a source.** `create_diagnostic_report` takes the path of each value, not the value. The server reads the value from the report, and rejects a path that is missing or unknown. It cannot check that the agent interprets the value correctly, which is why both appear side by side.
+
+**The security audit uses fixed rules.** It gives the same result whatever the model, and lists what it did not check. It never labels an app as malicious.
 
 **No dependency injection framework.** `DroidPilotApplication` creates the collectors.
 

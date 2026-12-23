@@ -89,6 +89,8 @@ def main():
     open_app()
     find("Dashboard")
     screenshot("1-dashboard")
+    find("USB debugging", scroll=True)
+    screenshot("1-security")
     tap("Recent crashes", scroll=True)
     tap("Extended access")
     find(r"Shizuku is not installed\.")

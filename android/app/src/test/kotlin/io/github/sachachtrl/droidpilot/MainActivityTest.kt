@@ -89,6 +89,12 @@ class MainActivityTest {
     }
 
     @Test
+    fun `security is summed up on the dashboard`() {
+        waitForText("USB debugging")
+        compose.onNodeWithText("USB debugging").performScrollTo().assertIsDisplayed()
+    }
+
+    @Test
     fun `a report can be previewed before saving, and changing the choice discards it`() {
         compose.onNodeWithText("Create a report").performScrollTo().performClick()
         waitForText("Prepare the report")

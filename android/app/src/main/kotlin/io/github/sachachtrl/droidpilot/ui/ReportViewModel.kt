@@ -17,7 +17,13 @@ import kotlinx.coroutines.withContext
 data class ReportUiState(
     /** Addresses and crash messages can identify the user, so they are left out by default. */
     val parts: Set<ReportPart> =
-        setOf(ReportPart.DEVICE, ReportPart.APPS, ReportPart.BATTERY, ReportPart.NETWORK),
+        setOf(
+            ReportPart.DEVICE,
+            ReportPart.SECURITY,
+            ReportPart.APPS,
+            ReportPart.BATTERY,
+            ReportPart.NETWORK,
+        ),
     val preparing: Boolean = false,
     val report: Report? = null,
     val saveResult: SaveResult? = null,

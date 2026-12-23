@@ -24,6 +24,9 @@ AndroidX adds one internal, app-private permission (`DYNAMIC_RECEIVER_NOT_EXPORT
 | App installer | `PackageManager.getInstallSourceInfo` |
 | Battery | `ACTION_BATTERY_CHANGED` broadcast, `BatteryManager` |
 | Active network, addresses, DNS | `ConnectivityManager` |
+| Developer options, USB debugging | `Settings.Global` |
+| Screen lock set or not | `KeyguardManager.isDeviceSecure` |
+| Storage encryption | `DevicePolicyManager.getStorageEncryptionStatus` |
 
 Data is kept in memory: it is not logged or transmitted, and it is saved only when you export a report. Backups are disabled.
 

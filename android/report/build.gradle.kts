@@ -27,6 +27,7 @@ dependencies {
     api(project(":collectors:battery"))
     api(project(":collectors:device"))
     api(project(":collectors:network"))
+    api(project(":collectors:security"))
     api(project(":integrations:shizuku"))
     implementation(libs.coroutines.core)
     testImplementation(libs.junit)
