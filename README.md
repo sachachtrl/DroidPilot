@@ -2,15 +2,18 @@
 
 Open-source Android diagnostics, designed to give AI agents structured, read-only access to real device information. It works without Google Play Services, root or an account, with particular attention to GrapheneOS.
 
-> **Status: early alpha.** Only the Device Inspector exists today. There is no AI agent, MCP server or Shizuku integration yet; see the [roadmap](docs/roadmap.md).
+> **Status: early alpha.** The app inspects the device, its apps, battery and network. There is no AI agent, MCP server or Shizuku integration yet; see the [roadmap](docs/roadmap.md).
 
 ## What works
 
 - Device identity, Android version, security patch, build and kernel
 - Processor, storage and memory
+- Installed apps, with requested and granted permissions
+- Battery level, health, temperature and charge cycles
+- Active network, addresses and DNS configuration
 - An explicit reason whenever Android does not provide a value
 
-The app requests no Android permission, not even network access. Everything it reads stays in memory on the device.
+The app has no internet access. It uses two install-time permissions, explained in [Permissions and data collected](docs/permissions.md). Everything it reads stays in memory on the device.
 
 ## Build
 

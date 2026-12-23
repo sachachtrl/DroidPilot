@@ -1,6 +1,13 @@
 # Permissions and data collected
 
-DroidPilot currently requests **no Android permission**. A test enforces this. AndroidX adds one internal, app-private permission (`DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION`), which gives no access to device data.
+DroidPilot requests two Android permissions. Both are granted at installation, without a dialog. It does **not** request `INTERNET`. A test enforces this exact list.
+
+| Permission | Why | What it does not allow |
+|---|---|---|
+| `ACCESS_NETWORK_STATE` | Read the active network and DNS configuration | Sending or receiving data |
+| `QUERY_ALL_PACKAGES` | List installed apps. Without it Android returns a partial list | Reading the data of other apps, or seeing other user profiles |
+
+AndroidX adds one internal, app-private permission (`DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION`), which gives no access to device data.
 
 | Information | Android API |
 |---|---|
@@ -11,12 +18,20 @@ DroidPilot currently requests **no Android permission**. A test enforces this. A
 | Cores available | `Runtime.availableProcessors()` |
 | Storage | `StorageStatsManager`, volume-wide totals only |
 | Memory | `ActivityManager.MemoryInfo` |
+| Installed apps, versions, permissions | `PackageManager.getInstalledPackages` |
+| App installer | `PackageManager.getInstallSourceInfo` |
+| Battery | `ACTION_BATTERY_CHANGED` broadcast, `BatteryManager` |
+| Active network, addresses, DNS | `ConnectivityManager` |
 
 Data is kept in memory only: it is not saved, logged or transmitted. Backups are disabled.
 
-Serial number and IMEI are not collected. Android restricts them to privileged apps.
+## Not collected
+
+- Serial number and IMEI: Android restricts them to privileged apps.
+- Battery consumption per app: Android restricts it to system apps.
+- Wi-Fi network name: it would require the location permission.
 
 ## GrapheneOS
 
-- The Network and Sensors toggles have no effect on the current features, which use neither.
+- The Network and Sensors toggles do not apply to DroidPilot, which requests neither.
 - GrapheneOS [advises against](https://grapheneos.org/usage) trusting a computer over ADB inside the OS. Installing the APK directly on the phone avoids that.
