@@ -60,11 +60,11 @@ class MainActivityTest {
     }
 
     @Test
-    fun `battery reports what Android restricts`() {
+    fun `without Shizuku the battery screen explains how to get more`() {
         openTab("Battery")
         waitForText("Consumption per app")
-        compose.onNodeWithText("Unavailable: access restricted by Android")
-            .performScrollTo().assertIsDisplayed()
+        compose.onNodeWithText("Extended access").performScrollTo().performClick()
+        waitForText("Shizuku is not installed.")
     }
 
     @Test
@@ -95,7 +95,7 @@ class MainActivityTest {
     }
 
     @Test
-    fun `only documented Android permissions are requested`() {
+    fun `only documented permissions are requested`() {
         val info = compose.activity.packageManager.getPackageInfo(
             compose.activity.packageName,
             PackageManager.GET_PERMISSIONS,
@@ -104,8 +104,11 @@ class MainActivityTest {
             setOf(
                 Manifest.permission.ACCESS_NETWORK_STATE,
                 Manifest.permission.QUERY_ALL_PACKAGES,
+                "moe.shizuku.manager.permission.API_V23",
             ),
-            info.requestedPermissions.orEmpty().filter { it.startsWith("android.") }.toSet(),
+            info.requestedPermissions.orEmpty()
+                .filterNot { it.startsWith(compose.activity.packageName) }
+                .toSet(),
         )
     }
 

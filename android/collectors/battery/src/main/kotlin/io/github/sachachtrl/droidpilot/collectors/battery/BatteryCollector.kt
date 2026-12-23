@@ -8,7 +8,6 @@ import android.os.Build
 import io.github.sachachtrl.droidpilot.core.Collector
 import io.github.sachachtrl.droidpilot.core.Reading
 import io.github.sachachtrl.droidpilot.core.Snapshot
-import io.github.sachachtrl.droidpilot.core.UnavailableReason
 import io.github.sachachtrl.droidpilot.core.readingOf
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
@@ -87,7 +86,6 @@ class BatteryCollector(context: Context) : Collector<BatteryInfo> {
             technology = readingOf {
                 battery.getStringExtra(BatteryManager.EXTRA_TECHNOLOGY)?.ifBlank { null }
             },
-            consumptionPerApp = Reading.Unavailable(UnavailableReason.RESTRICTED),
         )
     }
 

@@ -14,8 +14,6 @@ data class BatteryInfo(
     val remainingChargeMicroampHours: Reading<Int>,
     val cycleCount: Reading<Int>,
     val technology: Reading<String>,
-    /** Always restricted: Android reserves these statistics for system apps. */
-    val consumptionPerApp: Reading<Nothing>,
 )
 
 enum class ChargeStatus { CHARGING, DISCHARGING, NOT_CHARGING, FULL }

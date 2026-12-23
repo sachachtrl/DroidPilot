@@ -9,6 +9,7 @@ The Android project lives in `android/`. Modules are added when a feature needs 
 | `:collectors:apps` | Installed apps and their permissions | `:core` |
 | `:collectors:battery` | Battery state | `:core` |
 | `:collectors:network` | Active network and DNS configuration | `:core` |
+| `:integrations:shizuku` | Optional extended access: battery consumption per app, recent crashes | `:core` |
 | `:app` | Compose UI, navigation, view models | `:core`, collectors |
 
 ## Data flow
@@ -24,6 +25,12 @@ Android APIs → `Collector<T>` → `Reading<Snapshot<T>>` → `CollectorViewMod
 **A partial inventory is refused.** Without `QUERY_ALL_PACKAGES`, Android silently hides apps. The apps collector then reports itself as restricted instead of returning an incomplete list.
 
 **Sensitive means what the device says.** A permission is sensitive when the running system classifies it as dangerous, so GrapheneOS-specific permissions follow its own classification.
+
+**Shizuku is optional and narrow.** `DiagnosticsService` runs in a separate process with the identity of Shizuku, normally ADB. Its interface has two fixed, read-only operations and never accepts a command. The process starts for one read and is stopped right after. Authorization is checked before every read.
+
+**Data of other users is dropped at the source.** ADB sees every Android user on the device. The privileged process keeps only system components and apps of the user who runs DroidPilot, so the rest never reaches the app.
+
+**The app is checked on hosted emulators.** `scripts/emulator_check.py` drives the real app and the official Shizuku release on Android 16 and 17, on every pull request. It covers Shizuku missing, stopped, unauthorized, active, and stopped while in use.
 
 **No dependency injection framework.** `DroidPilotApplication` creates the collectors.
 
