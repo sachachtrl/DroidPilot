@@ -38,6 +38,8 @@ inline fun <T : Any> readingOf(block: () -> T?): Reading<T> =
         throw e
     } catch (e: SecurityException) {
         Reading.Unavailable(UnavailableReason.RESTRICTED, e.message)
+    } catch (e: UnsupportedOperationException) {
+        Reading.Unavailable(UnavailableReason.UNSUPPORTED, e.message)
     } catch (e: Exception) {
         Reading.Unavailable(UnavailableReason.ERROR, e.message ?: e.javaClass.simpleName)
     }

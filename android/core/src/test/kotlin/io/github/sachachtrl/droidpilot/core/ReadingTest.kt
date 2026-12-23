@@ -28,6 +28,14 @@ class ReadingTest {
     }
 
     @Test
+    fun `unsupported operation is unsupported`() {
+        assertEquals(
+            Reading.Unavailable(UnavailableReason.UNSUPPORTED),
+            readingOf<String> { throw UnsupportedOperationException() },
+        )
+    }
+
+    @Test
     fun `other exception is an error and never loses its cause`() {
         assertEquals(
             Reading.Unavailable(UnavailableReason.ERROR, "IllegalStateException"),
