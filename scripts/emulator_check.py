@@ -79,6 +79,22 @@ def open_app():
     shell(f"am start -W -n {APP}/.MainActivity")
 
 
+def use_battery():
+    """Emulators charge all the time, and Android only measures consumption on battery."""
+    shell("dumpsys battery unplug")
+    deadline = time.time() + 90
+    while True:
+        shell("am start -W -n com.android.settings/.Settings")
+        time.sleep(5)
+        open_app()
+        lines = shell("dumpsys batterystats --checkin | grep -F ',l,pwi,uid,'", check=False).splitlines()
+        # Well above the 0.01 mAh that the app needs to show a line.
+        if any(float(line.split(",")[5]) >= 0.05 for line in lines):
+            return
+        if time.time() > deadline:
+            raise SystemExit(f"Android measured no consumption: {lines}")
+
+
 def main():
     OUT.mkdir(parents=True, exist_ok=True)
     if shell("getprop ro.boot.qemu") != "1":
@@ -121,10 +137,12 @@ def main():
     screenshot("4-active")
 
     step("battery consumption per app")
+    use_battery()
     tap("Battery")
     find("Consumption per app", scroll=True)
-    find(r"\d+\.\d+ mAh|None", scroll=True)
+    find(r"\d+\.\d+ mAh", scroll=True)
     screenshot("5-battery")
+    shell("dumpsys battery reset")
 
     step("recent crashes")
     shell("am start -W -n com.android.settings/.Settings")
