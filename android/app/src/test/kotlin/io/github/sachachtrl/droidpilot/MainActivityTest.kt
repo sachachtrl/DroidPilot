@@ -98,9 +98,9 @@ class MainActivityTest {
     fun `a report can be previewed before saving, and changing the choice discards it`() {
         compose.onNodeWithText("Create a report").performScrollTo().performClick()
         waitForText("Prepare the report")
-        compose.onNodeWithText("Prepare the report").performClick()
+        compose.onNodeWithText("Prepare the report").performScrollTo().performClick()
         waitForText("Save the file")
-        compose.onNodeWithText("IP addresses and DNS servers").performClick()
+        compose.onNodeWithText("IP addresses and DNS servers").performScrollTo().performClick()
         compose.onNodeWithText("Save the file").assertDoesNotExist()
     }
 
