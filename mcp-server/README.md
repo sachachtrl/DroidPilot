@@ -22,7 +22,7 @@ You need Node.js 22.18 or later.
    claude mcp add droidpilot -- node /path/to/DroidPilot/mcp-server/dist/index.js /path/to/reports
    ```
 
-Given a directory, the server reads the newest `droidpilot-report-*.json` by name on every call. Copy a new report there to update the data; no restart is needed.
+Given a directory, the server reads the newest `droidpilot-report-*.json` by name on every call. Copy a new report there to update the data; no restart is needed. Keep the older reports to compare them.
 
 **The agent may send what it reads to its AI provider.** Leave out of the report whatever you do not want to share.
 
@@ -42,6 +42,8 @@ All tools are read-only. An older app version may not provide every section: the
 | `get_network_info` | Active network, and addresses and DNS if shared |
 | `get_recent_crashes` | Recent crashes (needs Shizuku on the phone) |
 | `run_security_audit` | Result of fixed security rules, and what was not checked |
+| `list_reports` | Exported reports, newest first |
+| `compare_reports` | What changed between two reports: settings, apps, permissions, new crashes |
 | `create_diagnostic_report` | Structured diagnosis as Markdown. Rejects sources that are not in the report |
 
 ## Investigations
@@ -53,6 +55,7 @@ Ask your question normally: the server tells the agent how to investigate. Clien
 | `investigate` | Investigate a problem that you describe |
 | `security_review` | Settings, updates and app access |
 | `battery_review` | Battery condition and consumption |
+| `change_review` | What changed since the previous report |
 
 In Claude Code, type `/` and search for `droidpilot`.
 

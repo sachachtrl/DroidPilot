@@ -24,3 +24,9 @@ export const BATTERY_REVIEW = investigation(
     'One reading of the current or temperature says little about a trend. ' +
     'If consumption per app is unavailable, do not guess which app is responsible.',
 );
+
+export const CHANGE_REVIEW = investigation(
+  'Tell me what changed on my Android device between my last two reports. Use compare_reports, and read its warnings first. ' +
+    'Start with new apps, newly granted sensitive permissions and security settings, then the rest. ' +
+    'Do not present an unknown value as a change. create_diagnostic_report can only cite the newest report.',
+);

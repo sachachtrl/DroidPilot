@@ -39,6 +39,7 @@ test('every tool is declared read-only', () =>
   withServer(FIXTURES, async (_, client) => {
     const { tools } = await client.listTools();
     assert.deepEqual(tools.map((tool) => tool.name).sort(), [
+      'compare_reports',
       'create_diagnostic_report',
       'get_app_permissions',
       'get_battery_stats',
@@ -49,6 +50,7 @@ test('every tool is declared read-only', () =>
       'get_report_info',
       'get_security_status',
       'list_installed_apps',
+      'list_reports',
       'run_security_audit',
     ]);
     assert.ok(tools.every((tool) => tool.annotations?.readOnlyHint));
@@ -156,10 +158,118 @@ test('a diagnosis cannot rely on invented or unknown values', () =>
     }
   }));
 
+/** Three reports: the fixture, one with many changes, and an identical copy of that one. */
+function history() {
+  const path = mkdtempSync(join(directory, 'history-'));
+  const report = JSON.parse(readFileSync(REPORT, 'utf8'));
+  const write = (time: string) =>
+    writeFileSync(join(path, `droidpilot-report-20261224-${time}.json`), JSON.stringify(report));
+  write('080000');
+
+  const { device, security, battery, network, apps } = report.sections;
+  report.exportedAt = '2026-12-24T09:30:00Z';
+  device.data.securityPatch = '2027-01-05';
+  device.data.memoryAvailableBytes = 30;
+  security.data.usbDebugging = { unavailable: 'restricted' };
+  security.data.screenLock = true;
+  battery.data.levelPercent = 90;
+  network.data.transports.reverse();
+  const [maps, settings] = apps.data;
+  maps.permissions = {
+    ...maps.permissions,
+    sensitiveGranted: ['android.permission.CAMERA'],
+    sensitiveNotGranted: ['android.permission.ACCESS_FINE_LOCATION', 'android.permission.READ_SMS'],
+  };
+  maps.versionCode = 13;
+  maps.versionName = '1.3';
+  settings.versionCode = 38;
+  apps.data.push({ ...maps, packageName: 'org.example.new', label: 'New' });
+  write('093000');
+  write('100000');
+  return path;
+}
+
+test('two reports are compared', () =>
+  withServer(history(), async (call) => {
+    const [newest, changed, first] = (await call('list_reports')).reports;
+    assert.match(newest, /100000/);
+
+    const same = await call('compare_reports');
+    assert.deepEqual(same.compared, [changed, newest]);
+    assert.deepEqual([same.changes, same.measurements, same.apps.added.total], [[], [], 0]);
+
+    // The order of the arguments does not matter.
+    for (const args of [{ older: first, newer: changed }, { older: changed, newer: first }]) {
+      const result = await call('compare_reports', args);
+      assert.deepEqual(result.changes, [
+        { field: 'device/securityPatch', before: '2026-12-05', after: '2027-01-05' },
+        { field: 'security/screenLock', before: false, after: true },
+      ]);
+      assert.deepEqual(
+        result.measurements.map((item: { field: string }) => item.field),
+        ['device/memoryAvailableBytes', 'battery/levelPercent'],
+      );
+      assert.deepEqual(
+        result.notComparable.find((item: { field: string }) => item.field === 'security/usbDebugging'),
+        { field: 'security/usbDebugging', before: 'available', after: { unavailable: 'restricted' } },
+      );
+      assert.deepEqual(result.apps.added.items, [
+        { packageName: 'org.example.new', label: 'New', isSystem: false },
+      ]);
+      assert.deepEqual(result.apps.permissionChanges.items, [
+        {
+          packageName: 'org.example.maps',
+          label: 'Maps',
+          isSystem: false,
+          sensitiveNowGranted: ['android.permission.CAMERA'],
+          sensitiveNoLongerGranted: ['android.permission.ACCESS_FINE_LOCATION'],
+          newlyRequested: ['android.permission.READ_SMS'],
+        },
+      ]);
+      assert.deepEqual([result.apps.updated.total, result.apps.systemAppsUpdated], [1, 1]);
+      assert.equal(result.newCrashes.notComparable.before.unavailable, 'excluded_by_user');
+      assert.deepEqual([result.hoursBetween, result.warnings], [25.5, []]);
+    }
+  }));
+
+test('new crashes and reports of another profile are recognized', () => {
+  const path = mkdtempSync(join(directory, 'profiles-'));
+  const report = JSON.parse(readFileSync(REPORT, 'utf8'));
+  const crash = { time: '2026-12-23T07:00:00Z', process: 'a', kind: 'java', summary: 'Error' };
+  const own = { ...report.sections.apps.data[0], packageName: 'io.github.sachachtrl.droidpilot' };
+  report.sections.apps.data.push(own);
+  report.sections.crashes = { collectedAt: '2026-12-23T07:59:58Z', data: [crash] };
+  writeFileSync(join(path, 'droidpilot-report-1.json'), JSON.stringify(report));
+  own.firstInstalledAt = '2026-12-05T00:00:00Z';
+  report.sections.crashes.data.unshift({ ...crash, time: '2026-12-23T07:30:00Z' });
+  writeFileSync(join(path, 'droidpilot-report-2.json'), JSON.stringify(report));
+  return withServer(path, async (call) => {
+    const result = await call('compare_reports');
+    assert.match(result.warnings.join(), /different devices or user profiles/);
+    assert.deepEqual(result.newCrashes.items.map((item: { time: string }) => item.time), ['2026-12-23T07:30:00Z']);
+  });
+});
+
+test('a comparison needs two known reports', async () => {
+  await withServer(FIXTURES, async (call) => {
+    assert.match((await call('compare_reports')).error, /Two reports are needed/);
+    assert.match((await call('compare_reports', { older: '../package.json' })).error, /No report named/);
+  });
+  await withServer(REPORT, async (call) => {
+    assert.match((await call('compare_reports')).error, /single report/);
+    assert.equal((await call('get_device_info')).data.model, 'Pixel Test');
+  });
+});
+
 test('prompts guide the investigation', () =>
   withServer(FIXTURES, async (_, client) => {
     const { prompts } = await client.listPrompts();
-    assert.deepEqual(prompts.map((prompt) => prompt.name).sort(), ['battery_review', 'investigate', 'security_review']);
+    assert.deepEqual(prompts.map((prompt) => prompt.name).sort(), [
+      'battery_review',
+      'change_review',
+      'investigate',
+      'security_review',
+    ]);
     const { messages } = await client.getPrompt({ name: 'investigate', arguments: { problem: 'It overheats' } });
     assert.match(JSON.stringify(messages), /It overheats.*create_diagnostic_report/);
   }));

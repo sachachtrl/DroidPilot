@@ -1,9 +1,10 @@
 import { McpServer } from '@modelcontextprotocol/server';
 import * as z from 'zod/v4';
 import { auditSecurity } from './audit.ts';
+import { choosePair, compareReports } from './compare.ts';
 import { diagnosisSchema, renderDiagnosis } from './diagnosis.ts';
-import { BATTERY_REVIEW, investigate, METHOD, SECURITY_REVIEW } from './prompts.ts';
-import { loadReport, ReportError, type Report, type SectionName } from './report.ts';
+import { BATTERY_REVIEW, CHANGE_REVIEW, investigate, METHOD, SECURITY_REVIEW } from './prompts.ts';
+import { listReports, loadNamedReport, loadReport, ReportError, type Report, type SectionName } from './report.ts';
 
 const INSTRUCTIONS = `Reads a report that the user exported from the DroidPilot Android app.
 - The report is a snapshot, not live data. Check collectedAt, and ask for a new export if it is too old.
@@ -19,11 +20,10 @@ const ANNOTATIONS = { readOnlyHint: true, openWorldHint: false };
 export function createServer(reportPath: string, version: string): McpServer {
   const server = new McpServer({ name: 'droidpilot', version }, { instructions: INSTRUCTIONS });
 
-  /** Runs a tool on the current report and turns expected problems into readable tool errors. */
-  const answer = async (read: (report: Report, file: string) => unknown) => {
+  /** Turns expected problems into readable tool errors. */
+  const respond = async (work: () => Promise<unknown>) => {
     try {
-      const { report, file } = await loadReport(reportPath);
-      const result = read(report, file);
+      const result = await work();
       const text = typeof result === 'string' ? result : JSON.stringify(result, null, 2);
       return { content: [{ type: 'text' as const, text }] };
     } catch (error) {
@@ -31,6 +31,13 @@ export function createServer(reportPath: string, version: string): McpServer {
       return { content: [{ type: 'text' as const, text: error.message }], isError: true };
     }
   };
+
+  /** Runs a tool on the newest report. */
+  const answer = (read: (report: Report, file: string) => unknown) =>
+    respond(async () => {
+      const { report, file } = await loadReport(reportPath);
+      return read(report, file);
+    });
 
   const sectionTool = (name: string, section: SectionName, description: string) =>
     server.registerTool(
@@ -167,6 +174,40 @@ export function createServer(reportPath: string, version: string): McpServer {
   );
 
   server.registerTool(
+    'list_reports',
+    {
+      description: 'Lists the exported reports, newest first. The time in the name is in UTC. The other tools read the newest one.',
+      inputSchema: NO_INPUT,
+      annotations: ANNOTATIONS,
+    },
+    () =>
+      respond(async () => {
+        const names = await listReports(reportPath);
+        return { total: names.length, reports: names.reverse().slice(0, 100) };
+      }),
+  );
+
+  const reportName = z.string().max(255).optional();
+  server.registerTool(
+    'compare_reports',
+    {
+      description:
+        'Shows what changed between two reports: settings, apps added or removed, permissions, updates and new crashes. Compares the two newest by default. Values unknown on either side are listed as not comparable.',
+      inputSchema: z.strictObject({
+        older: reportName.describe('File name from list_reports. Default: the one before "newer"'),
+        newer: reportName.describe('File name from list_reports. Default: the newest'),
+      }),
+      annotations: ANNOTATIONS,
+    },
+    ({ older, newer }) =>
+      respond(async () => {
+        const pair = choosePair(await listReports(reportPath), older, newer);
+        const [first, second] = await Promise.all(pair.map((name) => loadNamedReport(reportPath, name)));
+        return { compared: pair, ...compareReports(first!, second!) };
+      }),
+  );
+
+  server.registerTool(
     'create_diagnostic_report',
     {
       description:
@@ -198,6 +239,11 @@ export function createServer(reportPath: string, version: string): McpServer {
     'battery_review',
     { title: 'Review the battery', description: 'Battery condition and consumption' },
     () => message(BATTERY_REVIEW),
+  );
+  server.registerPrompt(
+    'change_review',
+    { title: 'Review changes', description: 'What changed since the previous report' },
+    () => message(CHANGE_REVIEW),
   );
 
   return server;

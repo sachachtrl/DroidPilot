@@ -2,6 +2,16 @@
 
 Versions follow [Semantic Versioning](https://semver.org/).
 
+## Unreleased
+
+### Added
+
+- MCP server: `list_reports` and `compare_reports` show what changed between two exports, and a prompt to review it.
+
+### Verified
+
+- 0.5.0-alpha.1 on a physical GrapheneOS device running Android 17: export with security settings, audit and diagnostic report.
+
 ## 0.5.0-alpha.1 - 2026-12-23
 
 ### Added

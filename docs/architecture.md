@@ -40,13 +40,15 @@ For AI agents: collectors → `ReportExporter` → preview → file saved by the
 
 **The report format is versioned and tested on both sides.** `tests/fixtures` holds one report. The Android tests must produce it and the MCP server tests must read it. Fields are listed explicitly, so a new collector field is not shared until someone adds it. The server rejects a report that does not match the format. `formatVersion` changes with any incompatible change; a new section is optional for the server, so older reports stay readable.
 
-**The MCP server is local and read-only.** It uses the official TypeScript SDK over stdio. Its path comes from the command line, so an agent cannot make it open another file.
+**The MCP server is local and read-only.** It uses the official TypeScript SDK over stdio. Its path comes from the command line, so an agent cannot make it open another file. When a tool takes a report name, it must be one of the reports in that directory.
 
 **AI diagnostics live in the MCP server, not in the app.** Any MCP client can use them with the model of its choice, including a local one, so DroidPilot depends on no AI provider and holds no API key. An assistant inside the app would need the `INTERNET` permission, or a model running on the phone.
 
 **An agent cannot invent a source.** `create_diagnostic_report` takes the path of each value, not the value. The server reads the value from the report, and rejects a path that is missing or unknown. It cannot check that the agent interprets the value correctly, which is why both appear side by side.
 
 **The security audit uses fixed rules.** It gives the same result whatever the model, and lists what it did not check. It never labels an app as malicious.
+
+**The history is the directory of reports.** The user decides which reports to keep, and the server stores nothing. `compare_reports` never treats an unknown value as a change, and separates measurements that always vary, such as the battery level, from changes of the device. A report does not name the Android user, so a different installation date of DroidPilot triggers a warning that the reports may come from different profiles.
 
 **No dependency injection framework.** `DroidPilotApplication` creates the collectors.
 
