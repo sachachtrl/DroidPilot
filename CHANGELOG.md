@@ -13,6 +13,7 @@ Versions follow [Semantic Versioning](https://semver.org/).
 ### Known limitations
 
 - The audit applies fixed rules to a snapshot. It cannot confirm a vulnerability or detect malware.
+- Android 17 hides developer options and USB debugging from apps. DroidPilot reports them as restricted instead of off, and the audit lists them as not checked.
 - The new security readings have not been tested on a physical device or on GrapheneOS.
 
 ### Verified

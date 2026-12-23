@@ -204,8 +204,9 @@ test('a report exported by the app is readable', { skip: !process.env['DROIDPILO
   withServer(process.env['DROIDPILOT_REPORT']!, async (call) => {
     assert.ok((await call('get_device_info')).data.apiLevel >= 31);
     assert.ok((await call('get_battery_stats')).data.levelPercent > 0);
-    // The emulator is driven through USB debugging.
-    assert.equal((await call('get_security_status')).data.usbDebugging, true);
+    // The emulator is driven through USB debugging. Android 17 hides it, but it must never look off.
+    const { usbDebugging } = (await call('get_security_status')).data;
+    assert.ok(usbDebugging === true || usbDebugging.unavailable === 'restricted', JSON.stringify(usbDebugging));
     assert.ok((await call('run_security_audit')).findings.length > 0);
     assert.equal((await call('get_network_info')).data.addresses.unavailable, 'excluded_by_user');
     assert.ok((await call('list_installed_apps', { includeSystem: true })).installed > 50);

@@ -45,6 +45,16 @@ class SecurityCollectorTest {
         assertEquals(Reading.Unavailable(UnavailableReason.NOT_REPORTED), collect().usbDebugging)
     }
 
-    private suspend fun collect(): SecurityInfo =
-        (SecurityCollector(context).collect() as Reading.Available).value.data
+    @Test
+    fun `since Android 17 a disabled setting is unknown`() = runTest {
+        Settings.Global.putInt(context.contentResolver, Settings.Global.DEVELOPMENT_SETTINGS_ENABLED, 1)
+        Settings.Global.putInt(context.contentResolver, Settings.Global.ADB_ENABLED, 0)
+        val info = collect(sdk = 37)
+
+        assertEquals(Reading.Available(true), info.developerOptions)
+        assertEquals(Reading.Unavailable(UnavailableReason.RESTRICTED), info.usbDebugging)
+    }
+
+    private suspend fun collect(sdk: Int = 36): SecurityInfo =
+        (SecurityCollector(context, sdk).collect() as Reading.Available).value.data
 }

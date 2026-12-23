@@ -169,6 +169,6 @@
     <string name="storage_encrypted">Storage encrypted</string>
     <string name="developer_options">Developer options</string>
     <string name="usb_debugging">USB debugging</string>
-    <string name="usb_debugging_explanation">USB debugging gives an authorized computer broad access to the phone. Keep it off when you do not use it.</string>
+    <string name="usb_debugging_explanation">USB debugging gives an authorized computer broad access to the phone. Keep it off when you do not use it. Since Android 17, apps cannot tell when it is on: check it in Android settings.</string>
     <string name="report_security">Security settings</string>
 </resources>
