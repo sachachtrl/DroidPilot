@@ -1,0 +1,112 @@
+{
+  "format": "droidpilot-report",
+  "formatVersion": 1,
+  "appVersion": "1.2.3",
+  "exportedAt": "2026-12-23T08:00:00Z",
+  "sections": {
+    "device": {
+      "collectedAt": "2026-12-23T07:59:58Z",
+      "data": {
+        "manufacturer": "Google",
+        "brand": "google",
+        "model": "Pixel Test",
+        "codename": "test",
+        "androidVersion": "17",
+        "apiLevel": 37,
+        "securityPatch": "2026-12-05",
+        "buildNumber": "TEST.1",
+        "buildFingerprint": "google/test",
+        "kernelVersion": { "unavailable": "not_reported" },
+        "socManufacturer": "Google",
+        "socModel": "Tensor",
+        "supportedAbis": ["arm64-v8a"],
+        "processorCount": 8,
+        "storageTotalBytes": { "unavailable": "error", "detail": "disk" },
+        "storageFreeBytes": 50,
+        "memoryTotalBytes": 100,
+        "memoryAvailableBytes": 25
+      }
+    },
+    "apps": {
+      "collectedAt": "2026-12-23T07:59:58Z",
+      "data": [
+        {
+          "packageName": "org.example.maps",
+          "label": "Maps",
+          "versionName": "1.2",
+          "versionCode": 12,
+          "targetSdk": 37,
+          "isSystem": false,
+          "isEnabled": true,
+          "installedBy": { "unavailable": "not_reported" },
+          "firstInstalledAt": "2026-12-01T00:00:00Z",
+          "lastUpdatedAt": "2026-12-02T00:00:00Z",
+          "permissions": {
+            "sensitiveGranted": ["android.permission.ACCESS_FINE_LOCATION"],
+            "sensitiveNotGranted": ["android.permission.CAMERA"],
+            "otherGranted": ["android.permission.INTERNET"],
+            "otherNotGranted": []
+          }
+        },
+        {
+          "packageName": "com.android.settings",
+          "label": "Settings",
+          "versionName": "17",
+          "versionCode": 37,
+          "targetSdk": 37,
+          "isSystem": true,
+          "isEnabled": true,
+          "installedBy": { "unavailable": "not_reported" },
+          "firstInstalledAt": "2009-01-01T00:00:00Z",
+          "lastUpdatedAt": "2009-01-01T00:00:00Z",
+          "permissions": {
+            "sensitiveGranted": [],
+            "sensitiveNotGranted": [],
+            "otherGranted": [],
+            "otherNotGranted": []
+          }
+        }
+      ]
+    },
+    "battery": {
+      "collectedAt": "2026-12-23T07:59:58Z",
+      "data": {
+        "levelPercent": 20,
+        "status": "charging",
+        "powerSource": "usb",
+        "health": "good",
+        "temperatureCelsius": 25.3,
+        "voltageMillivolts": 3930,
+        "currentMicroamps": 513000,
+        "remainingChargeMicroampHours": 1087000,
+        "cycleCount": { "unavailable": "unsupported" },
+        "technology": "Li-ion"
+      }
+    },
+    "network": {
+      "collectedAt": "2026-12-23T07:59:58Z",
+      "data": {
+        "connected": true,
+        "transports": ["wifi", "vpn"],
+        "internetValidated": true,
+        "captivePortal": false,
+        "metered": false,
+        "signalStrengthDbm": -33,
+        "mtu": { "unavailable": "not_reported" },
+        "privateDnsActive": true,
+        "interfaceName": { "unavailable": "excluded_by_user" },
+        "addresses": { "unavailable": "excluded_by_user" },
+        "gateways": { "unavailable": "excluded_by_user" },
+        "dnsServers": { "unavailable": "excluded_by_user" },
+        "privateDnsServerName": { "unavailable": "excluded_by_user" }
+      }
+    },
+    "batteryUsage": {
+      "collectedAt": "2026-12-23T07:59:58Z",
+      "data": [
+        { "name": "Maps", "uid": 10162, "milliampHours": 1.5 }
+      ]
+    },
+    "crashes": { "unavailable": "excluded_by_user" }
+  }
+}
