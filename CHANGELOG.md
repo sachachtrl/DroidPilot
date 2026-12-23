@@ -2,6 +2,10 @@
 
 Versions follow [Semantic Versioning](https://semver.org/).
 
+## Unreleased
+
+- 0.1.0-alpha.1 validated on a physical GrapheneOS device running Android 17: every Device Inspector value was available.
+
 ## 0.1.0-alpha.1 - 2026-12-23
 
 ### Added

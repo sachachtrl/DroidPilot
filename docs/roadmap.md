@@ -1,6 +1,6 @@
 # Roadmap
 
-- [x] **Phase 1, Foundation**: project, navigation, Device Inspector (validation on a physical device pending)
+- [x] **Phase 1, Foundation**: project, navigation, Device Inspector (validated on a physical GrapheneOS device, Android 17)
 - [ ] **Phase 2, Device inspection**: applications, permissions, battery, network
 - [ ] **Phase 3, Shizuku**: optional privileged collectors
 - [ ] **Phase 4, MCP**: TypeScript server and secure bridge
