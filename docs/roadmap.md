@@ -1,0 +1,8 @@
+# Roadmap
+
+- [x] **Phase 1, Foundation**: project, navigation, Device Inspector (validation on a physical device pending)
+- [ ] **Phase 2, Device inspection**: applications, permissions, battery, network
+- [ ] **Phase 3, Shizuku**: optional privileged collectors
+- [ ] **Phase 4, MCP**: TypeScript server and secure bridge
+- [ ] **Phase 5, AI diagnostics**: provider-independent investigations and reports
+- [ ] **Phase 6, Advanced**: history, snapshot comparison, controlled administration
