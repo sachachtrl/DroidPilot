@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="nav_dashboard">Accueil</string>
+    <string name="nav_device">Appareil</string>
+    <string name="nav_about">À propos</string>
+    <string name="section_identity">Identité</string>
+    <string name="section_system">Système</string>
+    <string name="section_processor">Processeur</string>
+    <string name="section_storage">Stockage</string>
+    <string name="section_memory">Mémoire</string>
+    <string name="manufacturer">Fabricant</string>
+    <string name="brand">Marque</string>
+    <string name="model">Modèle</string>
+    <string name="codename">Nom de code</string>
+    <string name="android_version">Version d\'Android</string>
+    <string name="api_level">Niveau d\'API</string>
+    <string name="security_patch">Correctif de sécurité</string>
+    <string name="build_number">Numéro de build</string>
+    <string name="build_fingerprint">Empreinte du build</string>
+    <string name="kernel_version">Noyau</string>
+    <string name="soc_manufacturer">Fabricant de la puce</string>
+    <string name="soc_model">Modèle de la puce</string>
+    <string name="supported_abis">ABI prises en charge</string>
+    <string name="processor_count">Cœurs disponibles</string>
+    <string name="total">Total</string>
+    <string name="free">Libre</string>
+    <string name="available">Disponible</string>
+    <string name="unavailable">Indisponible : %1$s</string>
+    <string name="reason_not_reported">non communiqué par l\'appareil</string>
+    <string name="reason_unsupported">non pris en charge par cette version d\'Android</string>
+    <string name="reason_restricted">accès restreint par Android</string>
+    <string name="reason_error">la lecture a échoué</string>
+    <string name="loading">Collecte des informations de l\'appareil</string>
+    <string name="refresh">Actualiser</string>
+    <string name="collected_at">Collecté à %1$s</string>
+    <string name="view_details">Voir les détails</string>
+    <string name="about_privacy_title">Confidentialité</string>
+    <string name="about_privacy">DroidPilot ne demande aucune permission Android, pas même l\'accès au réseau. Les informations affichées sont lues sur cet appareil, conservées uniquement en mémoire et jamais envoyées.</string>
+    <string name="about_readonly_title">Lecture seule</string>
+    <string name="about_readonly">DroidPilot ne modifie aucun réglage de votre appareil.</string>
+    <string name="about_license_title">Licence</string>
+    <string name="about_license">Logiciel libre sous licence publique générale GNU, version 3.</string>
+    <string name="version">Version</string>
+</resources>
